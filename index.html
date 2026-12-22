@@ -827,7 +827,8 @@ function place3D(dt){
  jet.rotation.z=spin>0?-(1-spin)*PI*2*(inp.x<0?-1:1):0;
  const fl=.75+random()*.25;for(const f of jet.fl)f.scale.set(1,1,turboOn?fl*2:fl*.95);if(jet.prop)jet.prop.rotation.z+=turboOn?1.3:.9;
  if(jet.wings){sweep=lerp(sweep,hang?(sin(U.uT.value*.9)*.5+.5)*.8:sstep(135,235,v)*.8,min(1,dt*3));jet.wings[0].rotation.y=sweep;jet.wings[1].rotation.y=-sweep}
- if(!dead&&dt){for(const[t,s]of[[trL,-1],[trR,1]]){tv3.copy(pos).addScaledVector(rt3,PL.span*(PL.wing?1-sweep*.35:1)*s).addScaledVector(fw,-PL.tz-(PL.wing?sweep*4:0));t.push(tv3,rt3,abs(bank)>.35||turboOn?.3:.05)}
+ if(!dead&&dt){const ra=jet.rotation.z,rx=rt3.clone().multiplyScalar(cos(ra)).addScaledVector(up,sin(ra)); /* en el tonel las puntas giran con el avión */
+ for(const[t,s]of[[trL,-1],[trR,1]]){tv3.copy(pos).addScaledVector(rx,PL.span*(PL.wing?1-sweep*.35:1)*s).addScaledVector(fw,-PL.tz-(PL.wing?sweep*4:0));t.push(tv3,rx,abs(bank)>.35||turboOn||spin>0?.3:.05)}
   if(turboOn&&random()<.75){tv.copy(pos).addScaledVector(fw,-13);puff(tv,tv2.copy(vel).multiplyScalar(.2),.7,1,2.6,cW)}}
  shake=max(0,shake-dt*1.6);hitT=max(0,hitT-dt*2);mPost.uniforms.hit.value=hitT;
  {const bk=state=='play'&&(GP.back||kv('back')),pl=state=='play',lx=clamp(GP.lx+kv('lr')-kv('ll'),-1,1),ly=clamp(GP.ly+kv('ld')-kv('lu'),-1,1);lookY=lerp(lookY,bk?PI:pl?-lx*1.9:0,min(1,dt*6));lookP=lerp(lookP,bk||!pl?0:-ly*.9,min(1,dt*6))}
