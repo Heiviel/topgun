@@ -63,8 +63,7 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
   <button class="b" data-s="sens"></button><button class="b" data-s="res"></button>
  </div>
  <p id="tip">Móvil: pulgar izquierdo para pilotar, tirar hacia abajo levanta el morro.</p>
- <p>Teclado: flechas o WASD, Q/E timón, Mayús turbo, Ctrl freno, Espacio cañón, F misil, T objetivo, R tonel, C cámara, V mirar atrás, P pausa.</p>
- <div class="row"><button class="b" id="padb"><span>Mando</span><small id="padst">no detectado</small></button><button class="b" id="move">Mover controles</button><button class="b main" id="back">Volver</button></div>
+ <div class="row"><button class="b" id="padb"><span>Mando</span><small id="padst">no detectado</small></button><button class="b" id="kbb"><span>Teclado</span><small>asignar teclas</small></button><button class="b" id="move">Mover controles</button><button class="b main" id="back">Volver</button></div>
 </section>
 <style>
 .binds{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 8px;width:min(820px,100%)}
@@ -72,14 +71,24 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 .binds .b{min-height:40px;font-size:17px}.binds .b small{font-size:14px;text-align:right}
 .binds .b.live{box-shadow:inset 0 0 0 2px var(--gold),0 4px 0 #0e0919}
 .binds .b.wait,.binds .b.wait:hover{background:var(--gold);color:var(--dark)}.binds .b.wait small{color:var(--dark)}
-#pad{justify-content:flex-start}#pad .row{width:min(820px,100%)}
+#pad,#kb{justify-content:flex-start}#pad .row,#kb .row{width:min(820px,100%)}#pad .row .b,#kb .row .b{flex:1 1 150px}
+.kr{display:grid;grid-template-columns:1fr 96px 96px;gap:6px;align-items:center;min-height:40px;padding-left:10px;background:#1d143099;font-size:17px}
+.kr .b{min-height:40px;font-size:16px;justify-content:center;text-align:center;padding:4px 6px}
+.kr .b.wait,.kr .b.wait:hover{background:var(--gold);color:var(--dark)}.kr .b.none{color:#9d86a8}
 .pf{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <section class="screen veil" id="pad" hidden>
  <h2>Mando</h2>
  <p id="padn" aria-live="polite">Conecta el mando y pulsa cualquier botón para que el navegador lo vea.</p>
  <div class="binds" id="binds"></div>
- <div class="row"><button class="b" id="padRumble"></button><button class="b" id="padDz"></button><button class="b" id="padReset">Restablecer</button><button class="b main" id="padBack">Volver</button></div>
+ <div class="row"><button class="b" id="padRumble"></button><button class="b" id="padDz"></button><button class="b" id="padReset">Restablecer</button><button class="b" data-cs>Guardar copia</button><button class="b" data-cl>Cargar copia</button><button class="b main" id="padBack">Volver</button></div>
+</section>
+<section class="screen veil" id="kb" hidden>
+ <h2>Teclado</h2>
+ <p id="kbn" aria-live="polite"></p>
+ <div class="binds" id="kbinds"></div>
+ <div class="row"><button class="b" id="kbReset">Restablecer</button><button class="b" data-cs>Guardar copia</button><button class="b" data-cl>Cargar copia</button><button class="b main" id="kbBack">Volver</button></div>
+ <input type="file" id="ctlFile" accept=".json,application/json" hidden>
 </section>
 <section class="screen veil" id="pause" hidden>
  <h2 id="pt">Pausa</h2><p id="pp"></p>
@@ -135,7 +144,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{sin,cos,abs,min,max,PI,floor,hypot,
 const clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 
 /* ---------- Ajustes guardados ---------- */
-const S={ctl:'stick',inv:false,music:true,sfx:true,sens:1,res:1,best:{rings:0,war:0},plane:0,paint:0,lay:{},ts:1,pad:{},rumble:true,dz:1,trk:0};
+const S={ctl:'stick',inv:false,music:true,sfx:true,sens:1,res:1,best:{rings:0,war:0},plane:0,paint:0,lay:{},ts:1,pad:{},rumble:true,dz:1,trk:0,kb:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('vuelo-ambar')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('vuelo-ambar',JSON.stringify(S))}catch(e){}};
 
@@ -492,18 +501,21 @@ const hold=(id,k,f)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preve
 hold('kT','turbo');hold('kB','brake');hold('kG','gun');hold('kM',0,()=>fire());hold('kR',0,()=>roll());
 $('kC').onclick=()=>nextCam();$('kP').onclick=()=>pause();
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(state!='play'){if((e.code=='KeyP'||e.code=='Escape')&&state=='pause'&&!$('pause').hidden)resume();return}if(/^(Arrow|Space|Control)/.test(e.code))e.preventDefault();if(e.repeat)return;key[e.code]=1;({KeyC:nextCam,KeyF:fire,KeyR:roll,KeyT:cycleTarget,KeyP:pause,Escape:pause})[e.code]?.()});
+addEventListener('keydown',e=>{if(kbL)return;const A=kAct(e.code);
+ if(state!='play'){if((e.code=='Escape'||A.includes('pause'))&&state=='pause'&&!$('pause').hidden)resume();return}
+ if(A.length||/^(Arrow|Space)/.test(e.code))e.preventDefault();if(e.repeat)return;key[e.code]=1;if(e.code=='Escape'){pause();return}
+ for(const a of A)({mis:fire,roll,cam:nextCam,tgt:cycleTarget,pause})[a]?.()});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const s=iOS?-1:1,x=g.x*s,y=g.y*s,z=g.z*s,a=((screen.orientation?.angle??window.orientation??0)+360)%360;
  const r=a==90?-y:a==270?y:a==180?-x:x,u=a==90?x:a==270?-x:a==180?-y:y;const ro=atan2(-r,hypot(u,z)),pt=atan2(z,u);tilt=tilt?{r:lerp(tilt.r,ro,.3),p:lerp(tilt.p,pt,.3)}:{r:ro,p:pt}});
 async function askTilt(){try{if(typeof DeviceMotionEvent!='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}await new Promise(r=>setTimeout(r,700));
  if(!tilt){S.ctl='stick';save();paintSet();$('tip').textContent='Aquí el navegador no deja leer la inclinación. Sigue activo el stick; la inclinación funciona con el HTML descargado y abierto en Chrome si el móvil lo permite.'}else $('tip').textContent='Inclinación lista. La postura al empezar a volar será el centro.'}
-function readInput(){let x=(key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0)+sx+GP.x,y=(key.ArrowDown||key.KeyS?1:0)-(key.ArrowUp||key.KeyW?1:0)+sy+GP.y;
+function readInput(){let x=kv('rr')-kv('rl')+sx+GP.x,y=kv('nu')-kv('nd')+sy+GP.y;
  if(S.ctl=='tilt'&&tilt&&!stick){tz??=tilt.p;const dz=(v,d)=>abs(v)<d?0:v-Math.sign(v)*d;x+=dz(tilt.r,.04)/.42;y+=dz(tz-tilt.p,.05)/.38}
  if(S.inv)y=-y;const c=v=>{v=clamp(v,-1,1);return v*(.45+.55*abs(v))};inp.x=c(x)*S.sens;inp.y=c(y)*S.sens;
- return{turbo:max(inp.turbo,key.ShiftLeft||key.ShiftRight?1:0,GP.turbo),brake:max(inp.brake,key.ControlLeft||key.KeyX?1:0,GP.brake),gun:inp.gun||key.Space||GP.gun,
-  yaw:clamp((key.KeyE?1:0)-(key.KeyQ?1:0)+GP.yaw,-1,1)}}
+ return{turbo:max(inp.turbo,kv('turbo'),GP.turbo),brake:max(inp.brake,kv('brake'),GP.brake),gun:inp.gun||!!kv('gun')||GP.gun,
+  yaw:clamp(kv('yr')-kv('yl')+GP.yaw,-1,1)}}
 
 /* ---------- Mando (Gamepad API, mapa estándar tipo Xbox) ---------- */
 /* acción: [id, nombre, asignación por defecto]. b = botón, a = eje (s = sentido, r = reposo si es un gatillo en eje) */
@@ -559,12 +571,12 @@ function navMove(d){const L=navList();if(!navEl||!L.includes(navEl))return;const
   m=d=='u'?-y:d=='d'?y:d=='l'?-x:x,sd=d=='u'||d=='d'?abs(x):abs(y);if(m<4)continue;const s=m+sd*2.2;if(s<bs){bs=s;best=el}}
  if(best)setNav(best)}
 function navBack(){const vis=i=>!$(i).hidden;
- if(vis('ebar'))$('eOk').click();else if(vis('pad'))$('padBack').click();else if(vis('set'))$('back').click();else if(vis('hang'))$('hok').click();else if(vis('pause')&&vis('res'))$('res').click()}
+ if(vis('ebar'))$('eOk').click();else if(vis('pad'))$('padBack').click();else if(vis('kb'))$('kbBack').click();else if(vis('set'))$('back').click();else if(vis('hang'))$('hok').click();else if(vis('pause')&&vis('res'))$('res').click()}
 function padMenu(g,v,nb){zeroP();const ax=g.axes,b=i=>!!g.buttons[i]?.pressed,e=i=>nb[i]&&!navPrev[i],now=performance.now();
  const dir=b(12)||ax[1]<-.6?'u':b(13)||ax[1]>.6?'d':b(14)||ax[0]<-.6?'l':b(15)||ax[0]>.6?'r':'';
  if(dir||g.buttons.some(x=>x.pressed))padUsed=true;
  const L=navList();let fresh=false;
- if(padUsed&&L.length&&(!navEl||!L.includes(navEl))){setNav($('pad').hidden&&$('set').hidden&&L.find(x=>x.classList.contains('main'))||L[0]);fresh=true}
+ if(padUsed&&L.length&&(!navEl||!L.includes(navEl))){setNav($('pad').hidden&&$('kb').hidden&&$('set').hidden&&L.find(x=>x.classList.contains('main'))||L[0]);fresh=true}
  if(dir&&(dir!=navPrev.dir||now>navT)){if(!fresh)navMove(dir);navT=now+(dir!=navPrev.dir?380:130)}navPrev.dir=dir;
  if(e(0)&&!fresh&&navEl&&L.includes(navEl))navEl.click();
  if(e(1))navBack();if(e(9)&&!$('pause').hidden&&!$('res').hidden)$('res').click();
@@ -609,6 +621,55 @@ $('padDz').onclick=()=>{S.dz=(S.dz+1)%3;save();refreshBinds()};
 addEventListener('keydown',e=>{if(listen&&e.code=='Escape'){listen=null;refreshBinds()}});
 padStatus();
 
+/* ---------- Teclado asignable: dos teclas por acción (e.code, así no depende de la distribución). Esc siempre pausa y no se asigna ---------- */
+const KDEF={nd:['ArrowUp','KeyW'],nu:['ArrowDown','KeyS'],rl:['ArrowLeft','KeyA'],rr:['ArrowRight','KeyD'],yl:['KeyQ'],yr:['KeyE'],
+ turbo:['ShiftLeft','ShiftRight'],brake:['ControlLeft','KeyX'],gun:['Space'],mis:['KeyF'],tgt:['KeyT'],roll:['KeyR'],cam:['KeyC'],back:['KeyV'],
+ ll:['KeyJ'],lr:['KeyL'],lu:['KeyI'],ld:['KeyK'],pause:['KeyP']};
+const kbOf=id=>{const k=S.kb[id]||KDEF[id]||[];return[k[0]||'',k[1]||'']};
+const kv=id=>{const k=kbOf(id);return k[0]&&key[k[0]]||k[1]&&key[k[1]]?1:0};
+const kAct=c=>ACT.filter(a=>a[2]&&kbOf(a[0]).includes(c)).map(a=>a[0]);
+let kMap=null,kbL=null;try{navigator.keyboard?.getLayoutMap?.().then(m=>{kMap=m;if(!$('kb').hidden)buildKb()}).catch(()=>{})}catch(e){}
+const KN={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espacio',ShiftLeft:'Mayús izq.',ShiftRight:'Mayús der.',ControlLeft:'Ctrl izq.',ControlRight:'Ctrl der.',
+ AltLeft:'Alt',AltRight:'Alt Gr',Enter:'Intro',Tab:'Tab',CapsLock:'Bloq Mayús',Backspace:'Retroceso',MetaLeft:'Win',MetaRight:'Win der.',ContextMenu:'Menú',
+ Insert:'Insert',Home:'Inicio',End:'Fin',PageUp:'Re Pág',PageDown:'Av Pág',NumpadEnter:'Num Intro',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num *',NumpadDivide:'Num /',NumpadDecimal:'Num .'};
+function keyName(c){if(!c)return'—';if(KN[c])return KN[c];const m=kMap?.get?.(c);if(m&&m.trim())return m.toUpperCase();
+ return c.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ')}
+function buildKb(){const el=$('kbinds');el.innerHTML='';for(const a of ACT){if(!a[2]){const h=document.createElement('h3');h.textContent=a[1];el.append(h);continue}
+ const r=document.createElement('div');r.className='kr';const t=document.createElement('span');t.textContent=a[1];r.append(t);
+ for(let i=0;i<2;i++){const b=document.createElement('button');b.className='b';b.dataset.k=a[0];b.dataset.i=i;b.onclick=()=>kbListen(a[0],i);r.append(b)}el.append(r)}refreshKb()}
+function refreshKb(msg){for(const b of $('kbinds').querySelectorAll('[data-k]')){const w=kbL&&kbL.id==b.dataset.k&&kbL.i==+b.dataset.i,c=kbOf(b.dataset.k)[b.dataset.i];
+  b.classList.toggle('wait',!!w);b.classList.toggle('none',!w&&!c);b.textContent=w?'pulsa…':keyName(c);
+  b.setAttribute('aria-label',ACT.find(x=>x[0]==b.dataset.k)[1]+', tecla '+(+b.dataset.i+1)+': '+(c?keyName(c):'ninguna'))}
+ $('kbn').textContent=msg||(kbL?`Pulsa la tecla para «${ACT.find(x=>x[0]==kbL.id)[1]}». Supr la quita, Esc cancela.`:'Elige una casilla y pulsa la tecla que quieras. Cada acción admite dos. Esc siempre pausa. Los cambios se guardan solos en este navegador.')}
+function kbListen(id,i){kbL={id,i};refreshKb()}
+function kbSet(id,i,c){const k=kbOf(id),old=k[i];let lost='';
+ if(c)for(const a of ACT){if(!a[2])continue;const o=kbOf(a[0]),j=o.indexOf(c);if(j<0||a[0]==id&&j==i)continue; /* si otra acción ya la usaba, se intercambian */
+  if(a[0]==id){k[j]=old}else{o[j]=old&&!o.includes(old)?old:'';S.kb[a[0]]=o;if(!o[0]&&!o[1])lost=a[1]}}
+ k[i]=c;S.kb[id]=k;save();return lost}
+addEventListener('keydown',e=>{if(!kbL)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;const{id,i}=kbL;kbL=null;
+ if(e.code=='Escape'){refreshKb();return}
+ if(e.code=='Delete'){kbSet(id,i,'');refreshKb();return}
+ const lost=kbSet(id,i,e.code);refreshKb(lost?`${keyName(e.code)} era de «${lost}», que se queda sin tecla.`:'');snd.beep(1300);$('kbinds').querySelector(`[data-k="${id}"][data-i="${i}"]`)?.focus({preventScroll:true})},true);
+$('kbb').onclick=()=>{show('set',false);show('kb');buildKb()};
+$('kbBack').onclick=()=>{kbL=null;show('kb',false);show('set')};
+$('kbReset').onclick=()=>{S.kb={};kbL=null;save();refreshKb('Teclas restablecidas.')};
+
+/* ---------- Copia de controles en archivo (mando + teclado), para no perderla o pasarla a otro navegador ---------- */
+const ctlMsg=t=>{if(!$('kb').hidden)refreshKb(t);else{$('padn').textContent=t}};
+function ctlSave(){const d={juego:'vuelo-ambar',tipo:'controles',v:1,pad:S.pad,kb:S.kb,dz:S.dz,rumble:S.rumble,sens:S.sens,inv:S.inv};
+ try{const u=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='vuelo-ambar-controles.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  ctlMsg('Copia guardada como vuelo-ambar-controles.json (en Descargas). Con «Cargar copia» la recuperas aquí o en otro navegador.')}catch(e){ctlMsg('Este navegador no deja descargar el archivo desde aquí.')}}
+const okB=b=>b&&typeof b=='object'&&(b.t=='b'||b.t=='a')&&Number.isInteger(b.i)&&b.i>=0&&b.i<64&&(b.t=='b'||b.s==1||b.s==-1);
+async function ctlLoad(f){try{const d=JSON.parse(await f.text());if(d.juego!='vuelo-ambar'||d.tipo!='controles')throw 0;const ids=ACT.filter(a=>a[2]).map(a=>a[0]),pad={},kb={};
+  for(const id of ids){if(okB(d.pad?.[id]))pad[id]={t:d.pad[id].t,i:d.pad[id].i,...(d.pad[id].t=='a'?{s:d.pad[id].s}:{}),...(d.pad[id].r?{r:Math.sign(d.pad[id].r)}:{})};
+   const k=d.kb?.[id];if(Array.isArray(k))kb[id]=[0,1].map(j=>typeof k[j]=='string'&&/^[A-Za-z0-9]{1,24}$/.test(k[j])&&k[j]!='Escape'?k[j]:'')}
+  S.pad=pad;S.kb=kb;if([0,1,2].includes(d.dz))S.dz=d.dz;if(typeof d.rumble=='boolean')S.rumble=d.rumble;if([.7,1,1.3].includes(d.sens))S.sens=d.sens;if(typeof d.inv=='boolean')S.inv=d.inv;
+  save();listen=kbL=null;if(!$('pad').hidden)refreshBinds();if(!$('kb').hidden)refreshKb();paintSet?.();ctlMsg('Copia cargada: mando y teclado restaurados.')}
+ catch(e){ctlMsg('Ese archivo no es una copia de controles de Vuelo Ámbar.')}}
+for(const b of document.querySelectorAll('[data-cs]'))b.onclick=ctlSave;
+for(const b of document.querySelectorAll('[data-cl]'))b.onclick=()=>$('ctlFile').click();
+$('ctlFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)ctlLoad(f)};
+
 /* ---------- Partida ---------- */
 let state='load',mode='free',camMode=0,shake=0,score=0,time=0,wave=0,hp=100,fuel=1,heat=0,misT=[0,0],msg='',msgT=0,dead=0,spin=0,hitT=0,combo=0,lock=null,lockT=0,warn=false,gunT=0,balT=0,turboOn=false,waveT=0;
 const pos=V(),q=new T.Quaternion(),fw=V(0,0,-1),up=V(0,1,0),rt3=V(1,0,0),vel=V(),camQ=new T.Quaternion();let v=130,bank=0;
@@ -621,7 +682,7 @@ function clearAll(){for(const f of foes.splice(0))scene.remove(f.o);for(const r 
 function start(m){mode=m;clearAll();score=wave=combo=0;hp=100;fuel=1;heat=0;time=m=='rings'?30:0;dead=spin=hitT=0;misT=[0,0];tz=null;waveT=0;place(0,0,.45);
  if(m=='rings'){for(let i=0;i<3;i++)addRing();say('CRUZA LOS ANILLOS',2.5)}else if(m=='war')nextWave();
  else if(m=='canyon'){if(!cyB)buildCanyon();cyCp=0;radarT=0;chase=null;chaseT=0;cySpawn(CPS[0]);stream(pos,90);say('VUELA POR EL CAÑÓN',3)}else{for(let i=0;i<5;i++)addBalloon();say('VUELO LIBRE',2)}
- for(const s of['menu','pause','set','pad'])show(s,false);show('touch');state='play';padWait=true;snd.pick(m);snd.start();
+ for(const s of['menu','pause','set','pad','kb'])show(s,false);show('touch');state='play';padWait=true;snd.pick(m);snd.start();
  document.documentElement.requestFullscreen?.({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}
 function pause(end){if(state!='play')return;state='pause';freeStick();for(const k of['turbo','brake','gun'])inp[k]=0;for(const k in key)key[k]=0;$('pt').textContent=end||'Pausa';$('pp').textContent=end?mode=='canyon'?`${time.toFixed(1)} s. Récord: ${S.best.canyon?S.best.canyon+' s':'—'}.`:mode=='rings'?`${score} anillos. Récord: ${S.best.rings}.`:`${score} puntos, oleada ${wave}. Récord: ${S.best.war}.`:'';show('res',!end);show('pause');show('touch',false)}
 function resume(){show('pause',false);show('touch');state='play';tz=null;last=0;padWait=true;snd.start()}
@@ -769,7 +830,7 @@ function place3D(dt){
  if(!dead&&dt){for(const[t,s]of[[trL,-1],[trR,1]]){tv3.copy(pos).addScaledVector(rt3,PL.span*(PL.wing?1-sweep*.35:1)*s).addScaledVector(fw,-PL.tz-(PL.wing?sweep*4:0));t.push(tv3,rt3,abs(bank)>.35||turboOn?.3:.05)}
   if(turboOn&&random()<.75){tv.copy(pos).addScaledVector(fw,-13);puff(tv,tv2.copy(vel).multiplyScalar(.2),.7,1,2.6,cW)}}
  shake=max(0,shake-dt*1.6);hitT=max(0,hitT-dt*2);mPost.uniforms.hit.value=hitT;
- {const bk=state=='play'&&(GP.back||key.KeyV),pl=state=='play';lookY=lerp(lookY,bk?PI:pl?-GP.lx*1.9:0,min(1,dt*6));lookP=lerp(lookP,bk||!pl?0:-GP.ly*.9,min(1,dt*6))}
+ {const bk=state=='play'&&(GP.back||kv('back')),pl=state=='play',lx=clamp(GP.lx+kv('lr')-kv('ll'),-1,1),ly=clamp(GP.ly+kv('ld')-kv('lu'),-1,1);lookY=lerp(lookY,bk?PI:pl?-lx*1.9:0,min(1,dt*6));lookP=lerp(lookP,bk||!pl?0:-ly*.9,min(1,dt*6))}
  const sh=()=>(random()-.5)*shake*1.6;
  if(state=='menu'){const t=U.uT.value*(hang?.45:.13),D=hang?(W>H?21:30):W>H?26:38;cam.position.copy(pos).add(tv.set(sin(t+.8)*D,hang?7:6+sin(t*.7)*4,cos(t+.8)*D));cam.up.set(0,1,0);cam.lookAt(tv.copy(pos).add(tv2.set(0,W>H?0:hang?-9:-13,0)));if(W>H)cam.rotateY(hang?-.36:-.24)}
  else if(camMode==2){cam.position.copy(pos).addScaledVector(fw,-3+1.5).addScaledVector(up,1.7);cam.quaternion.copy(ship.quaternion);if(spin>0)cam.rotateZ(jet.rotation.z);cam.rotateY(lookY);cam.rotateX(lookP);if(H>W)cam.rotateX(-.05)}
