@@ -3,7 +3,7 @@
 Juegos web de prueba en un solo sitio. `index.html` es el menú; cada juego vive en su carpeta y es un único HTML que también funciona sin conexión.
 
 - `aviones/`: Vuelo Ámbar
-- `coches/`: Ruta Ámbar, mundo abierto con el Tejón 4x4 y el Lince GT
+- `coches/`: Ruta Ámbar, mundo abierto con el Tejón 4x4, el Lince GT y el Uro R
 - `tejon/` y `lince/`: solo redirigen a `coches/`, para que los enlaces antiguos sigan valiendo
 
 Para añadir otro: crea su carpeta con `index.html`, pon una imagen en `img/` y copia una línea del menú.
