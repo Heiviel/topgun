@@ -1,0 +1,11 @@
+// npm run coches  ->  une fuentes/coches/* en un solo coches/index.html que funciona sin conexión.
+import {readFileSync as lee,writeFileSync as escribe} from 'node:fs';import {fileURLToPath} from 'node:url';import {build} from 'esbuild';
+const R=p=>fileURLToPath(new URL('../../'+p,import.meta.url)),t=p=>lee(R(p),'utf8').replace(/\r\n/g,'\n'),b64=p=>lee(R(p)).toString('base64');
+const juego=t('fuentes/coches/juego.js'),i=juego.indexOf('const COCHES={'),coches=[...juego.slice(i,juego.indexOf('let CO=',i)).matchAll(/^ (\w+):\{titulo:/gm)].map(m=>m[1]); // un GLB por cada entrada de COCHES
+const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false});
+const pon=(s,a,b)=>{if(!s.includes(a))throw Error('Falta '+a+' en pagina.html');return s.split(a).join(b)};
+let h=t('fuentes/coches/pagina.html');
+h=pon(h,'/*FUENTES*/',[500,700].map(w=>`@font-face{font-family:'Pixelify Sans';font-weight:${w};src:url(data:font/woff2;base64,${b64(`node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`)}) format('woff2')}`).join(''));
+h=pon(h,'<!--GUION-->',coches.map(n=>`<script type="text/plain" id="glb-${n}">${b64(`fuentes/coches/modelos/${n}.glb`)}</script>\n`).join('')+'<script type="module">'+o.text.split('</script').join('<\\/script')+'</script>');
+h=pon(h,'<!--VOLVER-->','<a class="b" href="../index.html">Otros juegos</a>');h=pon(h,'<!--ENLACES-->','<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../img/icono-192.png">');
+escribe(R('coches/index.html'),h);console.log('coches/index.html',(h.length/1e6).toFixed(1)+' MB:',coches.join(', '));

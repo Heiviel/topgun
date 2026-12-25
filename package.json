@@ -1,0 +1,22 @@
+{
+  "name": "banco-de-pruebas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "coches": "node fuentes/herramientas/montar-coches.mjs",
+    "modelos": "node fuentes/herramientas/aligerar-modelos.mjs",
+    "probar": "node fuentes/herramientas/probar.mjs",
+    "ver": "node fuentes/herramientas/servidor.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/pixelify-sans": "5.3.1",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "sharp": "0.35.6",
+    "three": "0.170.0"
+  }
+}

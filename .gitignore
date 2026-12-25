@@ -1,0 +1,7 @@
+node_modules/
+trabajo/
+__pycache__/
+*.blend1
+.claude/settings.local.json
+# Modelos completos (.blend y .glb): solo en tu ordenador. Quita esta linea si algun dia quieres subirlos.
+/modelos/

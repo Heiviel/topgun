@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Ruta Ámbar</title>
+<meta name="claude:search" content="Ruta Ámbar es un juego de conducción en mundo abierto en 3D pixel art, hermano de Vuelo Ámbar. Se elige entre un todoterreno, el Tejón 4x4, un deportivo, el Lince GT, y un muscle de carreras, el Uro R, y se recorre un valle otoñal al atardecer con carretera, caminos, lagos, bosques, aldeas, rampas y un parque de obstáculos. Se puede ver en pixel art o con gráficos realistas. Hay 40 globos que explotar y vueltas cronometradas. Se juega a pantalla completa con teclado, mando o controles táctiles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1d1430">
+<!--ENLACES-->
+<style>
+/*FUENTES*/
+:root{color-scheme:dark;--n:#1d1430;--c:#fff1d6;--a:#ffc04d;--r:#e2472f;--iz:max(12px,env(safe-area-inset-left));--de:max(12px,env(safe-area-inset-right));--ab:max(12px,env(safe-area-inset-bottom));--ar:max(10px,env(safe-area-inset-top))}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--n);overscroll-behavior:none}
+body{color:var(--c);font:500 18px/1.25 "Pixelify Sans",ui-monospace,monospace;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;touch-action:none}
+button,a.b{font:inherit;color:var(--c);background:#1d1430e0;border:2px solid #3d2d5c;border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #0f0a1c}
+button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}button[aria-pressed=true]{background:var(--r);border-color:#ff8a66}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Ruta Ámbar"></canvas>
+<style>
+.hud{position:fixed;pointer-events:none;text-shadow:3px 3px 0 var(--n)}
+#vv{left:var(--iz);top:var(--ar)}#vel{font-size:54px;line-height:.9;font-weight:700;font-variant-numeric:tabular-nums}#vv small{color:var(--a);font-size:20px;margin-left:6px}#vta{font-size:20px;min-height:24px}
+#mm{right:calc(var(--de) + 58px);top:var(--ar);text-align:right;display:flex;gap:10px;align-items:flex-start}#mapa{width:96px;height:96px;image-rendering:pixelated;background:#1d143099;border:2px solid #3d2d5c}#mm b{font-size:22px;color:var(--a)}
+#bMenu{position:fixed;right:var(--de);top:var(--ar);width:46px;height:46px;padding:0;opacity:.75;z-index:5}#bMenu i{display:block;width:20px;height:3px;background:var(--c);box-shadow:0 -7px 0 var(--c),0 7px 0 var(--c)}
+#aviso{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:28px;font-weight:600;text-shadow:3px 3px 0 var(--n);white-space:nowrap;pointer-events:none;color:var(--a)}
+body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #tac,.sinhud .hud{display:none!important}.sinhud #bMenu{opacity:.28}
+#tac{display:none}#tac button,#franja{position:fixed;background:#1d143080;border-color:#fff1d655;box-shadow:none;text-shadow:2px 2px 0 var(--n)}
+@media (pointer:coarse){#tac{display:block}}
+#franja{left:var(--iz);bottom:calc(var(--ab) + 14px);width:min(40vw,250px);height:74px;border:2px solid #fff1d655;touch-action:none}#franja::before{content:"";position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;background:#fff1d640}
+#pom{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;background:var(--c);border:3px solid var(--n);pointer-events:none}
+#tG{right:var(--de);bottom:calc(var(--ab) + 88px);width:118px;height:92px;font-size:24px}#tF{right:var(--de);bottom:var(--ab);width:118px;height:78px;font-size:20px}#tM{right:calc(var(--de) + 128px);bottom:var(--ab);width:74px;height:60px;font-size:16px}
+#tac button.on{background:var(--r)}
+@media (max-height:430px){#vel{font-size:42px}#mapa{width:76px;height:76px}#tG{height:80px;bottom:calc(var(--ab) + 74px)}#tF{height:66px}}
+@media (max-width:520px){#mapa{width:76px;height:76px}#aviso{font-size:21px}}
+</style>
+<div class="hud" id="vv"><div><span id="vel">0</span><small>km/h</small></div><div id="vta"></div></div>
+<div class="hud" id="mm"><b id="glo">0/40</b><canvas id="mapa" width="96" height="96"></canvas></div>
+<div id="aviso" role="status" hidden></div>
+<div id="tac"><div id="franja"><div id="pom"></div></div><button id="tM" aria-label="Freno de mano">Mano</button><button id="tF">Freno</button><button id="tG">Gas</button></div>
+<button id="bMenu" aria-label="Menú" aria-expanded="false"><i></i></button>
+<style>
+#menu{position:fixed;top:0;right:0;bottom:0;width:min(370px,100%);z-index:6;background:#1d1430f2;border-left:2px solid #3d2d5c;padding:var(--ar) var(--de) calc(var(--ab) + 6px) 14px;overflow:auto;touch-action:pan-y}
+#menu>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#menu button,#menu a{font-size:17px;line-height:1.1;padding:6px}#menu h2{align-self:center;margin:0;font-size:30px;line-height:1}#menu p{grid-column:1/-1;margin:4px 0 0;font-size:16px;color:#cdbfe0}
+#bCerrar{background:var(--a);color:var(--n);border-color:#fff1d6;font-weight:700}@media (pointer:coarse){.tecl{display:none}}
+#ini{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px max(20px,var(--de)) max(22px,var(--ab)) max(20px,var(--iz));background:linear-gradient(#1d143000 35%,#1d1430d0)}
+#ini h1{margin:0;font-size:clamp(46px,11vmin,92px);line-height:.9;font-weight:700;text-shadow:5px 5px 0 var(--n)}#ini div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#ini button,#ini a{min-height:52px;font-size:20px;padding:8px 18px}#go{background:var(--r)!important;border-color:#ff8a66;font-size:24px!important;font-weight:700}
+@media(max-height:430px){#ini button,#ini a{min-height:44px;font-size:18px;padding:4px 14px}#ini{gap:9px;padding-bottom:12px}#ini h1{font-size:44px}}
+#carga{display:block!important;width:min(320px,80vw)}#carga[hidden]{display:none!important}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
+</style>
+<section id="menu" hidden aria-label="Menú"><div><h2>Pausa</h2>
+<button id="bCerrar">Seguir</button><button id="bFull">Pantalla completa</button><button id="bCam">Cámara</button>
+<button data-coche="Tejon">Tejón 4x4</button><button data-coche="Lince">Lince GT</button><button data-coche="Uro">Uro R</button><button data-est="0">Pixel art</button><button data-est="1">Realista</button><button id="bRec">Volver a la vía</button><button id="bLuz">Luces</button><button id="bAbrir">Abrir puertas</button>
+<button id="bMec">Ver mecánica</button><button id="bPx">Píxel</button><button id="bHud">Indicadores</button><button id="bSon">Sonido</button>
+<button id="bGlo">Reponer globos</button><button id="bOtro" hidden>Otro coche</button><!--VOLVER-->
+<p class="tecl">Flechas o WASD: conducir. Espacio: freno de mano. C cámara, X cambiar de coche, P cambiar de estilo, R volver a la vía, L luces, F pantalla completa, H ocultar indicadores, M menú. También vale un mando.</p></div></section>
+<section id="ini"><h1>Ruta Ámbar</h1><div id="carga"><span id="msg">Preparando el valle</span><div id="barra"><i></i></div></div>
+<div><button data-coche="Tejon">Tejón 4x4</button><button data-coche="Lince">Lince GT</button><button data-coche="Uro">Uro R</button></div><div><button data-est="0">Pixel art</button><button data-est="1">Realista</button></div><div><button id="go" hidden>Conducir</button><!--VOLVER--></div></section>
+<!--GUION-->
+</body></html>

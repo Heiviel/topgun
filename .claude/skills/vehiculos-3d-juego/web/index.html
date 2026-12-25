@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Tejón 4x4: pista de pruebas</title>
+<meta name="claude:search" content="Pista de pruebas en 3D para conducir un todoterreno original, el Tejón 4x4. Se maneja con teclado o con botones táctiles por baches, troncos, rocas, un salto y una colina, y la suspensión, los ejes, la dirección y los amortiguadores se mueven de verdad. Incluye vista de la mecánica, malla, cámara lenta y puertas que se abren. Juego de conducción off-road en modo oscuro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14201f;--panel:rgba(14,26,26,.82);--ink:#f3e8cf;--soft:#b9c4b8;--acc:#f0692a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:6px;min-height:44px;padding:6px 13px;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}button[aria-pressed=true]{background:var(--acc);color:#1c0d04}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+</style></head><body>
+<canvas id="c" aria-label="Pista de pruebas en 3D"></canvas>
+<style>
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+h1{font-size:25px;font-weight:700;line-height:1;margin:0 10px 0 0;text-shadow:0 2px 8px #0009;pointer-events:none!important}
+</style>
+<header id="top"><h1>Tejón 4x4</h1>
+<button id="bCam">Cámara</button><button id="bMec" aria-pressed="false">Ver mecánica</button><button id="bMalla" aria-pressed="false">Malla</button><button id="bAbrir" aria-pressed="false">Abrir puertas</button><button id="bLuz" aria-pressed="false">Luces</button><button id="bLento" aria-pressed="false">Lento</button><button id="bSon" aria-pressed="false">Sonido</button><button id="bRes">Recolocar</button></header>
+<style>
+#tel{position:fixed;left:12px;bottom:12px;background:var(--panel);border-radius:8px;padding:10px 14px;display:flex;gap:16px;align-items:flex-end;pointer-events:none}
+#vel{font-size:52px;font-weight:700;line-height:.85;font-variant-numeric:tabular-nums;min-width:1.7em;text-align:right}#tel small{font-size:15px;color:var(--soft);display:block;text-align:right}
+#sus{display:flex;gap:7px}#sus div{width:15px;height:52px;background:#0008;border-radius:3px;position:relative;overflow:hidden}#sus i{position:absolute;left:0;right:0;bottom:0;background:var(--acc)}
+#ayuda{position:fixed;right:12px;bottom:12px;color:var(--ink);text-shadow:0 1px 5px #000;text-align:right;pointer-events:none}
+#tac{display:none}
+@media (pointer:coarse){#ayuda{display:none}#tel{left:50%;transform:translateX(-50%);bottom:8px;padding:7px 11px}#vel{font-size:36px}#sus div{height:36px;width:11px}
+#tac{display:block}#tac button{position:fixed;font-size:26px;font-weight:700;background:rgba(14,26,26,.6)}#tac button.on{background:var(--acc)}
+#tL{left:14px;bottom:20px;width:76px;height:88px}#tR{left:98px;bottom:20px;width:76px;height:88px}#tG{right:14px;bottom:20px;width:92px;height:118px}#tF{right:114px;bottom:20px;width:80px;height:78px;font-size:19px!important}
+#top button{padding:4px 9px;font-size:15px}h1{display:none}}
+@media (pointer:coarse) and (max-width:560px){#tel{bottom:150px}}
+#carga{position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;text-align:center;gap:12px;font-size:22px}#carga b{font-size:44px;line-height:1}#barra{width:240px;height:8px;background:#0007;border-radius:4px;overflow:hidden;margin:auto}#barra i{display:block;height:100%;width:0;background:var(--acc)}
+</style>
+<div id="tel"><div><div id="vel">0</div><small>km/h</small></div><div><div id="sus"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div><small>Suspensión</small></div></div>
+<style>#vta{position:fixed;left:50%;transform:translateX(-50%);top:66px;font-size:26px;font-weight:700;text-shadow:0 2px 8px #000a;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}</style><div id="vta"></div>
+<div id="ayuda">Flechas o WASD para conducir, espacio freno de mano<br>C cámara, V mecánica, M malla, R recolocar<br>Arrastra para girar la vista</div>
+<div id="tac"><button id="tL" aria-label="Izquierda">◀</button><button id="tR" aria-label="Derecha">▶</button><button id="tF">Freno</button><button id="tG">Gas</button></div>
+<div id="carga"><b>Tejón 4x4</b><span id="msg">Cargando el coche</span><div id="barra"><i></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="juego.js"></script>
+</body></html>
