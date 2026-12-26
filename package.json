@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "coches": "node fuentes/herramientas/montar-coches.mjs",
+    "naves": "node fuentes/herramientas/montar-naves.mjs",
     "modelos": "node fuentes/herramientas/aligerar-modelos.mjs",
     "probar": "node fuentes/herramientas/probar.mjs",
     "ver": "node fuentes/herramientas/servidor.mjs"

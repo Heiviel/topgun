@@ -6,7 +6,8 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | Ruta | Qué es | ¿Se edita a mano? |
 |---|---|---|
 | `index.html` | Menú de juegos | Sí |
-| `aviones/index.html` | Vuelo Ámbar entero, en un archivo | Sí, es su propia fuente |
+| `aviones/index.html` | Vuelo Ámbar entero, en un archivo | Sí, salvo las líneas `nave-…`, que las pone `npm run naves` |
+| `fuentes/naves/` | Código de Blender de las naves (Vencejo) | Sí |
 | `coches/index.html` | Ruta Ámbar montado (15,6 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
@@ -24,6 +25,7 @@ npm install          # una vez (Node 20 o más)
 npm run coches       # monta coches/index.html
 npm run probar       # abre los juegos sin conexión, conduce una vuelta con cada coche y deja capturas
 npm run ver          # http://localhost:8080 y la IP para el móvil en la misma wifi
+npm run naves        # modelos/naves/*.glb -> aligera e incrusta en aviones/index.html
 npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 ```
 `npm run probar` usa Google Chrome instalado. Con Edge: variable `NAVEGADOR=msedge`.
@@ -59,6 +61,7 @@ Cada coche suma unos 5 MB al HTML. Con más de tres conviene sacar los modelos a
 ## Vuelo Ámbar por dentro (`aviones/index.html`)
 - three.js va incrustado en líneas enormes: buscar por texto, no leer el archivo entero.
 - Aviones y paleta de camuflaje en `PLANES`; geometría por código con `loft`; música sintetizada, tres pistas.
+- **Naves con textura** (Vencejo VX, distinta del Vencejo por código): entrada con `nave:'N'` en `PLANES`, siempre al final (los enemigos y la partida guardada usan el índice), y su escala y huesos móviles en `NAVES` de `montar-naves.mjs`. `leeNave`, `haceNave` y `mueveNave` la cargan y mueven alerones, timones, toberas y aerofreno; material `mNav`. Cada una suma unos 3 MB.
 - Estilo realista: bloque «Estilo realista: segundo juego de sombreadores», mismas ideas que en los coches. `RAD` es la distancia de dibujado.
 - Pruebas: `window.__hold=true` antes de cargar y `window.game` (`start`, `step`, `render`, `estilo`).
 

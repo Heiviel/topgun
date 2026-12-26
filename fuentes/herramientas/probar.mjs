@@ -16,6 +16,8 @@ const S={timeout:120000};
 // ---- Vuelo Ámbar
 {const p=await abre({},()=>{window.__hold=true});await p.goto(U('aviones/index.html'));await p.waitForFunction(()=>window.game,null,{timeout:180000});di(true,'Vuelo Ámbar carga desde el disco');
  for(const e of[0,1]){const ok=await p.evaluate(e=>{const g=game;g.estilo(e);g.start('free');for(let i=0;i<200;i++)g.step(1/60);g.stream(g.pos,400);g.render();return g.s.state==='play'},e);di(ok,'Vuelo libre en '+(e?'realista':'pixel art'));await p.screenshot({path:C(`avion-${e?'realista':'pixel'}.png`),...S})}
+ // todos los aviones del hangar, y una captura de cada nave con textura
+ for(const e of[0,1]){const L=await p.evaluate(async e=>{const g=game,o=[];g.estilo(e);g.choose(0);do{o.push(g.s.plane);g.start('free');for(let i=0;i<20;i++)g.step(1/60);g.render();g.choose(g.S.plane+1)}while(g.S.plane);g.choose(-1);await new Promise(s=>setTimeout(s,1500));g.start('free');for(let i=0;i<60;i++)g.step(1/60);g.setStick(.6,-.5);for(let i=0;i<25;i++)g.step(1/60);g.setStick(0,0);g.stream(g.pos,400);g.render();return o},e);di(L.includes('Vencejo VX'),L.length+' aviones en '+(e?'realista':'pixel art'));await p.screenshot({path:C(`nave-${e?'realista':'pixel'}.png`),...S})}
  await p.context().close()}
 // ---- Menú
 {const p=await abre({viewport:{width:390,height:844}});await p.goto(U('index.html'));const l=await p.evaluate(()=>[document.querySelectorAll('a[href$="index.html"]').length,document.documentElement.scrollWidth<=innerWidth]);di(l[0]>=2&&l[1],'Menú con '+l[0]+' juegos, cabe en el móvil');for(const c of['tejon','lince']){await p.goto(U(c+'/index.html')).catch(()=>{});await p.waitForURL('**/coches/index.html#'+c,{timeout:30000}).catch(()=>{});di(p.url().endsWith('coches/index.html#'+c),'Enlace antiguo '+c)}}
