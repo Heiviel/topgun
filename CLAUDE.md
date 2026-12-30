@@ -8,11 +8,12 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `index.html` | Menú de juegos | Sí |
 | `aviones/index.html` | Vuelo Ámbar entero, en un archivo | Sí, salvo las líneas `nave-…`, que las pone `npm run naves` |
 | `fuentes/naves/` | Código de Blender de las naves (Vencejo) | Sí |
-| `coches/index.html` | Ruta Ámbar montado (15,6 MB) | **No**: lo genera `npm run coches` |
+| `coches/index.html` | Ruta Ámbar montado (22,7 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
 | `fuentes/coches/pagina.html` | HTML, CSS y menús | Sí |
 | `fuentes/coches/modelos/*.glb` | Coches aligerados que van dentro del juego | No: `npm run modelos` |
+| `fuentes/coches/orix/` | Código de Blender del Órix (modelo, pintura, horneado, comprobaciones) | Sí |
 | `fuentes/herramientas/` | Montar, aligerar, probar y servir | Sí |
 | `modelos/` | `.blend` y `.glb` completos. Solo en local, fuera de git | Se regeneran con la skill |
 | `.claude/skills/vehiculos-3d-juego/` | Método y scripts para modelar coches en Blender | Sí |
@@ -42,7 +43,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 
 ## Ruta Ámbar por dentro (`juego.js`)
 - **Mundo:** `nat()` es el relieve natural; `alt0()` talla encima las carreteras (`VIAS`) y las explanadas (`LLA`). La malla y la física comparten la rejilla de 4 m (`gh`, `suelo`), así lo que se ve es lo que se pisa. Trozos de 96 m (`crea`, `tira`, `carga`) y fondo lejano basto (`fondo`).
-- **Coches:** una entrada en `COCHES` por coche: radio, ruedas `W`, masa, inercia, centro de gravedad, muelle `K`/`C`, agarre `mu` [asfalto, tierra], fuerza `par` [delante, detrás], cámaras y puntos de choque.
+- **Coches:** una entrada en `COCHES` por coche: radio, ruedas `W`, masa, inercia, centro de gravedad, muelle `K`/`C`, agarre `mu` [asfalto, tierra], fuerza `par` [delante, detrás], cámaras y puntos de choque. Opcionales: `barra` (brazo de dirección), `anr` (semiancho de apoyo de la rueda) y `rc` (radio de choque). Los huesos `antena_*` se balancean solos (`latigo`).
 - **Física:** `paso(dt)` a 240 Hz, cuatro muelles y círculo de fricción.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
 - **Estilos:** `mat(vs, fs, {re})` guarda las dos versiones del sombreador; `estilo(0|1)` activa el `#define REAL`. Pixel art: baja resolución, contornos, 13 niveles y tramado Bayer. Realista: luz lineal en HalfFloat, sombras suaves, brillo y ACES. La calidad baja sola si va por debajo de 27 fps.
@@ -51,7 +52,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 
 ### Añadir un coche
 1. Modelarlo con la skill `vehiculos-3d-juego` en `trabajo/<nombre>/` y copiar `out/N.blend` y `out/N.glb` a `modelos/`.
-2. `npm run modelos -- N`.
+2. `npm run modelos -- N`. Si pasa de unos 130.000 triángulos, sacar antes una malla reducida a `modelos/juego/N.glb` (ver `fuentes/coches/orix/ligero.py`): tiene preferencia sobre `modelos/N.glb`.
 3. Entrada `N:{titulo:…}` en `COCHES` y su tono de motor (buscar `Uro:.88`).
 4. Botón `data-coche="N"` en `pagina.html`, dos veces: inicio y menú.
 5. `npm run coches`, `npm run probar` y mirar las capturas.
