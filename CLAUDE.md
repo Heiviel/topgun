@@ -63,6 +63,7 @@ Cada coche suma unos 5 MB al HTML. Con más de tres conviene sacar los modelos a
 ## Vuelo Ámbar por dentro (`aviones/index.html`)
 - three.js va incrustado en líneas enormes: buscar por texto, no leer el archivo entero.
 - Aviones y paleta de camuflaje en `PLANES`; geometría por código con `loft`; música sintetizada, tres pistas.
+- **Cañón:** cada pared es una superficie `d = cyB_(s, altura, lado)` tabulada una vez (`cyTab`); de ahí salen la malla, las sombras y los choques. `cyLib(p)` da la holgura hasta la roca y la usan avión, balas y cámara. Ritmo en `CIR` (tramos anchos) y `ANG` (estrechos); puentes en `ARCH`, agujas en `AGU`, repisas en `REP`. Material `mCan`. Al cambiar anchos o curvas, volarlo entero con todos los aviones: el Cometa es el que peor gira. Las rocas sueltas y los árboles no chocan.
 - **Naves con textura** (Vencejo VX, distinta del Vencejo por código): entrada con `nave:'N'` en `PLANES`, siempre al final (los enemigos y la partida guardada usan el índice), y su escala y huesos móviles en `NAVES` de `montar-naves.mjs`. `leeNave`, `haceNave` y `mueveNave` la cargan y mueven alerones, timones, toberas y aerofreno; material `mNav`. Cada una suma unos 3 MB.
 - Estilo realista: bloque «Estilo realista: segundo juego de sombreadores», mismas ideas que en los coches. `RAD` es la distancia de dibujado.
 - Pruebas: `window.__hold=true` antes de cargar y `window.game` (`start`, `step`, `render`, `estilo`).
