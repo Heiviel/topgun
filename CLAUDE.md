@@ -44,7 +44,8 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 ## Ruta Ámbar por dentro (`juego.js`)
 - **Mundo:** `nat()` es el relieve natural; `alt0()` talla encima las carreteras (`VIAS`) y las explanadas (`LLA`). La malla y la física comparten la rejilla de 4 m (`gh`, `suelo`), así lo que se ve es lo que se pisa. Trozos de 96 m (`crea`, `tira`, `carga`) y fondo lejano basto (`fondo`).
 - **Coches:** una entrada en `COCHES` por coche: radio, ruedas `W`, masa, inercia, centro de gravedad, muelle `K`/`C`, agarre `mu` [asfalto, tierra], fuerza `par` [delante, detrás], cámaras y puntos de choque. Opcionales: `barra` (brazo de dirección), `anr` (semiancho de apoyo de la rueda) y `rc` (radio de choque). Los huesos `antena_*` se balancean solos (`latigo`).
-- **Física:** `paso(dt)` a 240 Hz, cuatro muelles y círculo de fricción.
+- **Física:** `paso(dt)` a 240 Hz, cuatro muelles y elipse de fricción. `giro` [asfalto, tierra] en `COCHES` es el agarre lateral extra (1,6 y 1,7 por defecto): si un coche gira poco a velocidad, subir eso y no `dir`, que solo cuenta despacio. Con freno de mano se anula, para derrapar.
+- **Giro táctil:** franja horizontal flotante; el centro es donde se apoya el pulgar en la mitad izquierda (`#volante`), con recorrido de 66 px. Sin recuadros: al usuario no le gustan.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
 - **Estilos:** `mat(vs, fs, {re})` guarda las dos versiones del sombreador; `estilo(0|1)` activa el `#define REAL`. Pixel art: baja resolución, contornos, 13 niveles y tramado Bayer. Realista: luz lineal en HalfFloat, sombras suaves, brillo y ACES. La calidad baja sola si va por debajo de 27 fps.
 - **Guardado:** `localStorage` `ruta-ambar` (Vuelo Ámbar usa `vuelo-ambar`). No cambiar las claves: se perderían los récords.
