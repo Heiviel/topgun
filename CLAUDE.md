@@ -10,6 +10,7 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `fuentes/naves/` | Código de Blender de las naves (Vencejo) | Sí |
 | `coches/index.html` | Ruta Ámbar montado (22,7 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
+| `fuentes/coches/carrera.js` | Modo carrera. No es un módulo: se pega en `juego.js` donde pone `/*CARRERA*/` | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
 | `fuentes/coches/pagina.html` | HTML, CSS y menús | Sí |
 | `fuentes/coches/modelos/*.glb` | Coches aligerados que van dentro del juego | No: `npm run modelos` |
@@ -49,6 +50,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - **Física:** `paso(dt)` a 240 Hz, cuatro muelles y elipse de fricción. `giro` [asfalto, tierra] en `COCHES` es el agarre lateral extra (1,6 y 1,7 por defecto): si un coche gira poco a velocidad, subir eso y no `dir`, que solo cuenta despacio. Con freno de mano se anula, para derrapar.
 - **Giro táctil:** franja horizontal flotante; el centro es donde se apoya el pulgar en la mitad izquierda (`#volante`), con recorrido de 66 px. Sin recuadros: al usuario no le gustan.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
+- **Carrera (`carrera.js`):** los rivales son los otros modelos de `COCHES`, sin duplicar. Van por raíles blandos sobre `anillo` (`s`, `o`), chocan con el jugador y se posan con `posa()` a través de `como()`. El ritmo sale de `perfil()` del coche del jugador; dificultad en `NIV`. De lejos usan una malla ligera hecha al vuelo (`aligera`).
 - **Estilos:** `mat(vs, fs, {re})` guarda las dos versiones del sombreador; `estilo(0|1)` activa el `#define REAL`. Pixel art: baja resolución, contornos, 13 niveles y tramado Bayer. Realista: luz lineal en HalfFloat, sombras suaves, brillo y ACES. La calidad baja sola si va por debajo de 27 fps.
 - **Guardado:** `localStorage` `ruta-ambar` (Vuelo Ámbar usa `vuelo-ambar`). No cambiar las claves: se perderían los récords.
 - **Pruebas:** `window.__para=true` detiene el bucle y `window.__t` da acceso a todo.
@@ -66,6 +68,7 @@ Cada coche suma unos 5 MB al HTML. Con más de tres conviene sacar los modelos a
 - three.js va incrustado en líneas enormes: buscar por texto, no leer el archivo entero.
 - Aviones y paleta de camuflaje en `PLANES`; geometría por código con `loft`; música sintetizada, tres pistas.
 - **Cañón:** cada pared es una superficie `d = cyB_(s, altura, lado)` tabulada una vez (`cyTab`); de ahí salen la malla, las sombras y los choques. `cyLib(p)` da la holgura hasta la roca y la usan avión, balas y cámara. Ritmo en `CIR` (tramos anchos) y `ANG` (estrechos); puentes en `ARCH`, agujas en `AGU`, repisas en `REP`. Material `mCan`. Al cambiar anchos o curvas, volarlo entero con todos los aviones: el Cometa es el que peor gira. Las rocas sueltas y los árboles no chocan.
+- **Carrera:** `trazado()` elige un circuito cerrado de 12 anillos por terreno suave; rivales en `rivalStep`, avance y meta en `raceStep`. Vueltas y dificultad: `S.rv`, `S.rn`. Saltarse un anillo vacía el turbo.
 - **Naves con textura** (Vencejo VX, distinta del Vencejo por código): entrada con `nave:'N'` en `PLANES`, siempre al final (los enemigos y la partida guardada usan el índice), y su escala y huesos móviles en `NAVES` de `montar-naves.mjs`. `leeNave`, `haceNave` y `mueveNave` la cargan y mueven alerones, timones, toberas y aerofreno; material `mNav`. Cada una suma unos 3 MB.
 - Estilo realista: bloque «Estilo realista: segundo juego de sombreadores», mismas ideas que en los coches. `RAD` es la distancia de dibujado.
 - Pruebas: `window.__hold=true` antes de cargar y `window.game` (`start`, `step`, `render`, `estilo`).
