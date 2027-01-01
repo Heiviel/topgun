@@ -4,7 +4,7 @@ import {CREAL,RTer,RArb,RObj,RPuf,RVia,RAgu,RCie,RCar,VHie,RHie,PREAL,BLO} from 
 T.ColorManagement.enabled=false;
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{sin,cos,abs,min,max,PI,exp,hypot,sqrt,floor,atan2,random}=Math;
 const clamp=(v,a,b)=>max(a,min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const EX=V(1,0,0),EY=V(0,1,0),EZ=V(0,0,1),movil=matchMedia('(pointer:coarse)').matches;
+const EX=V(1,0,0),EY=V(0,1,0),EZ=V(0,0,1),movil=PAN.tac;
 /* ---------- Guardado ---------- */
 const S={coche:'Tejon',est:0,cal:1,px:1,hud:true,son:false,glo:[],mejor:0};try{Object.assign(S,JSON.parse(localStorage.getItem('ruta-ambar')||'{}'))}catch{}
 const guarda=()=>{try{localStorage.setItem('ruta-ambar',JSON.stringify(S))}catch{}};
@@ -150,13 +150,11 @@ const pE=new T.Scene(),pC=new T.OrthographicCamera(-1,1,1,-1,0,1),mPos=new T.Sha
 const PX=[216,288,400],QL=[540,800,1200];
 const pm=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:mPos.vertexShader,fragmentShader:f,depthTest:false,depthWrite:false}),pQ=pE.children[0],mRe=pm(PREAL,{c:{value:null},b:{value:null}}),mBl=pm(BLO,{c:{value:null},d:{value:new T.Vector2()},um:{value:0}});let b1,b2;
 function brillo(){const p=(o,d,x,y,um)=>{mBl.uniforms.c.value=o;mBl.uniforms.d.value.set(x,y);mBl.uniforms.um.value=um;R.setRenderTarget(d);R.render(pE,pC)};pQ.material=mBl;p(rt.texture,b1,1/b1.width,0,1.25);p(b1.texture,b2,0,1/b1.height,0);p(b2.texture,b1,2.6/b1.width,0,0);p(b1.texture,b2,0,2.6/b1.height,0)}
-/* Siempre en horizontal: en un móvil o tablet en vertical la página se gira 90° por CSS. VW/VH son el ancho y alto del juego; pulX/pulY, el toque en sus coordenadas */
-const GIR=matchMedia('(pointer:coarse) and (orientation:portrait)'),VW=()=>GIR.matches?innerHeight:innerWidth,VH=()=>GIR.matches?innerWidth:innerHeight,pulX=e=>GIR.matches?e.clientY:e.clientX,pulY=e=>GIR.matches?innerWidth-e.clientX:e.clientY;
 function tam(){const w=VW()||800,h=VH()||400,re=S.est,k=re?min(QL[S.cal]/min(w,h),devicePixelRatio||1):PX[S.px]/min(w,h),mx=re?2400:1000;W=max(2,Math.round(w*k));H=max(2,Math.round(h*k));if(max(W,H)>mx){const q=mx/max(W,H);W=floor(W*q);H=floor(H*q)}
  R.setPixelRatio(1);R.setSize(W,H,false);rt?.depthTexture?.dispose();rt?.dispose();b1?.dispose();b2?.dispose();b1=b2=null;$('c').style.imageRendering=re?'auto':'';
  if(re){rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:S.cal?4:2});const o={type:T.HalfFloatType,depthBuffer:false};b1=new T.WebGLRenderTarget(W>>2,H>>2,o);b2=b1.clone();mRe.uniforms.c.value=rt.texture;mRe.uniforms.b.value=b2.texture}
  else rt=new T.WebGLRenderTarget(W,H,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)});mPos.uniforms.c.value=rt.texture;mPos.uniforms.z.value=rt.depthTexture;mPos.uniforms.px.value.set(1/W,1/H);cam.aspect=W/H;cam.fov=W<H?74:58;cam.updateProjectionMatrix()}
-addEventListener('resize',tam);GIR.addEventListener?.('change',tam);document.addEventListener('fullscreenchange',()=>setTimeout(tam,120));tam();
+addEventListener('encaja',tam);tam();
 
 /* ---------- Geometrías ---------- */
 const teje=(p,n,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));if(n)g.setAttribute('normal',new T.Float32BufferAttribute(n,3));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));if(!n)g.computeVertexNormals();return g};

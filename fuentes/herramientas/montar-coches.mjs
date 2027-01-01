@@ -8,6 +8,9 @@ const cir=t('fuentes/coches/circuito.js').split('//---- ESCENARIO');
 const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false,plugins:[{name:'carrera',setup(b){b.onLoad({filter:/juego\.js$/},()=>({contents:juego.replace('/*CARRERA*/',()=>t('fuentes/coches/carrera.js')).replace('/*CIRCUITO*/',()=>cir[0]).replace('/*ESCENARIO*/',()=>cir[1]),loader:'js'}))}}]});
 const pon=(s,a,b)=>{if(!s.includes(a))throw Error('Falta '+a+' en pagina.html');return s.split(a).join(b)};
 let h=t('fuentes/coches/pagina.html');
+// pantalla.js es común a los dos juegos: aquí se pega en los coches y se renueva en los aviones
+const PA=t('fuentes/pantalla.js').trim(),av=t('aviones/index.html'),nu=av.replace(/<script>\/\*(PANTALLA\*\/<|\ Pantalla:)[\s\S]*?(\/script>)/,(m,a)=>'<script>'+PA+'\n</script>');if(!nu.includes(PA))throw Error('Falta el hueco de pantalla en aviones');if(nu!==av)escribe(R('aviones/index.html'),nu);
+h=pon(h,'/*PANTALLA*/',PA+'\n');
 h=pon(h,'/*FUENTES*/',[500,700].map(w=>`@font-face{font-family:'Pixelify Sans';font-weight:${w};src:url(data:font/woff2;base64,${b64(`node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`)}) format('woff2')}`).join(''));
 h=pon(h,'<!--GUION-->',coches.map(n=>`<script type="text/plain" id="glb-${n}">${b64(`fuentes/coches/modelos/${n}.glb`)}</script>\n`).join('')+'<script type="module">'+o.text.split('</script').join('<\\/script')+'</script>');
 h=pon(h,'<!--VOLVER-->','<a class="b" href="../index.html">Otros juegos</a>');h=pon(h,'<!--ENLACES-->','<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../img/icono-192.png">');

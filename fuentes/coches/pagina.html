@@ -4,6 +4,7 @@
 <meta name="claude:search" content="Ruta Ámbar es un juego de conducción en mundo abierto en 3D pixel art, hermano de Vuelo Ámbar. Se elige entre un todoterreno, el Tejón 4x4, un deportivo, el Lince GT, un muscle de carreras, el Uro R, y un todoterreno gigante, el Órix, y se recorre un valle otoñal al atardecer con carretera, caminos, lagos, bosques, aldeas, rampas y un parque de obstáculos. Se puede ver en pixel art o con gráficos realistas. Hay 40 globos que explotar y vueltas cronometradas. Se juega a pantalla completa con teclado, mando o controles táctiles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1d1430">
+<script>/*PANTALLA*/</script>
 <!--ENLACES-->
 <style>
 /*FUENTES*/
@@ -15,7 +16,7 @@ body{color:var(--c);font:500 18px/1.25 "Pixelify Sans",ui-monospace,monospace;us
 button,a.b{font:inherit;color:var(--c);background:#1d1430e0;border:2px solid #3d2d5c;border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #0f0a1c}
 button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}button[aria-pressed=true]{background:var(--r);border-color:#ff8a66}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (pointer:coarse) and (orientation:portrait){body{position:fixed;left:100vw;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}:root{--iz:max(12px,env(safe-area-inset-top));--de:max(12px,env(safe-area-inset-bottom));--ar:max(10px,env(safe-area-inset-right));--ab:max(12px,env(safe-area-inset-left))}#menu{touch-action:pan-x pan-y!important}}
+html.tac body{position:fixed;left:var(--pl);top:var(--pt);width:var(--pw);height:var(--ph);margin:0;transform-origin:0 0;transform:var(--pr)}html.gir{--iz:max(12px,env(safe-area-inset-top));--de:max(12px,env(safe-area-inset-bottom));--ar:max(10px,env(safe-area-inset-right));--ab:max(12px,env(safe-area-inset-left))}html.gir #menu{touch-action:pan-x pan-y}
 </style></head><body>
 <canvas id="c" aria-label="Ruta Ámbar"></canvas>
 <style>
@@ -26,7 +27,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2
 #aviso{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:28px;font-weight:600;text-shadow:3px 3px 0 var(--n);white-space:nowrap;pointer-events:none;color:var(--a)}
 body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #bVista,body:not(.jug) #tac,.sinhud .hud{display:none!important}.sinhud #bMenu,.sinhud #bVista{opacity:.28}
 #tac{display:none}#tac button{position:fixed;background:#1d143080;border-color:#fff1d655;box-shadow:none;text-shadow:2px 2px 0 var(--n)}
-@media (pointer:coarse){#tac{display:block}}
+html.tac #tac{display:block}
 #volante{position:fixed;left:0;bottom:0;width:48%;height:66%;touch-action:none}
 #franja{position:fixed;left:calc(var(--iz) + 104px);top:calc(100% - var(--ab) - 62px);width:0;height:0;opacity:.6;pointer-events:none}#franja.on{opacity:1}
 #franja::before{content:"";position:absolute;left:-66px;width:132px;top:-3px;height:6px;background:#1d1430b0;outline:2px solid #fff1d688}
@@ -35,8 +36,8 @@ body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #bVista,body:not(.jug) 
 #pom{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:var(--c);border:4px solid var(--n)}
 #tG{right:var(--de);bottom:calc(var(--ab) + 88px);width:118px;height:92px;font-size:24px}#tF{right:var(--de);bottom:var(--ab);width:118px;height:78px;font-size:20px}#tM{right:calc(var(--de) + 128px);bottom:var(--ab);width:74px;height:60px;font-size:16px}
 #tac button.on{background:var(--r)}
-@media (max-height:430px),(pointer:coarse) and (orientation:portrait) and (max-width:430px){#vel{font-size:42px}#mapa{width:76px;height:76px}#tG{height:80px;bottom:calc(var(--ab) + 74px)}#tF{height:66px}}
-@media (max-width:520px) and (pointer:fine){#mapa{width:76px;height:76px}#aviso{font-size:21px}}
+html.chata #vel{font-size:42px}html.chata #mapa{width:76px;height:76px}html.chata #tG{height:80px;bottom:calc(var(--ab) + 74px)}html.chata #tF{height:66px}
+html.mini #mapa{width:76px;height:76px}html.mini #aviso{font-size:21px}
 </style>
 <div class="hud" id="vv"><div><span id="vel">0</span><small>km/h</small></div><div id="vta"></div></div>
 <div class="hud" id="mm"><b id="glo">0/40</b><canvas id="mapa" width="192" height="192"></canvas></div>
@@ -47,15 +48,15 @@ body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #bVista,body:not(.jug) 
 <style>
 #menu{position:fixed;top:0;right:0;bottom:0;width:min(370px,100%);z-index:6;background:#1d1430f2;border-left:2px solid #3d2d5c;padding:var(--ar) var(--de) calc(var(--ab) + 6px) 14px;overflow:auto;touch-action:pan-y}
 #menu>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#menu button,#menu a{font-size:17px;line-height:1.1;padding:6px}#menu h2{align-self:center;margin:0;font-size:30px;line-height:1}#menu p{grid-column:1/-1;margin:4px 0 0;font-size:16px;color:#cdbfe0}
-#bCerrar{background:var(--a);color:var(--n);border-color:#fff1d6;font-weight:700}@media (pointer:coarse){.tecl{display:none}}
+#bCerrar{background:var(--a);color:var(--n);border-color:#fff1d6;font-weight:700}html.tac .tecl{display:none}
 .pan{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:10px;background:#1d143099}.pan>div{width:min(460px,100%);max-height:100%;overflow:auto;background:#1d1430f5;border:2px solid #3d2d5c;padding:16px 18px;display:grid;gap:12px}.pan h2{margin:0;font-size:32px;line-height:1}.pan p{margin:0;font-size:17px;color:#cdbfe0}
 .fil{display:flex;gap:10px;align-items:center}.fil span{width:84px}.fil button{flex:1;font-size:18px}#cGo,#rOtra{background:var(--r);border-color:#ff8a66;font-weight:700}
 #rL{list-style:none;margin:0;padding:0;display:grid;gap:4px}#rL li{display:flex;gap:12px;padding:5px 10px;background:#2a1d45;font-size:19px}#rL b{width:18px;color:var(--a)}#rL span{flex:1}#rL i{font-style:normal;font-variant-numeric:tabular-nums}#rL .yo{background:var(--r)}#rL .yo b{color:inherit}
 #cta{left:0;right:0;top:24%;text-align:center;font-size:110px;line-height:1;font-weight:700;color:var(--a)}.carr #bOtro,.carr #bSitio,.carr #menu [data-coche],.carr #bGlo{display:none}.carr #vta{font-size:22px}.carr #glo{font-size:30px}
 #ini{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px max(20px,var(--de)) max(22px,var(--ab)) max(20px,var(--iz));background:linear-gradient(#1d143000 35%,#1d1430d0)}
-#ini h1{margin:0;font-size:clamp(46px,11vmin,92px);line-height:.9;font-weight:700;text-shadow:5px 5px 0 var(--n)}#ini div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#ini button,#ini a{min-height:52px;font-size:20px;padding:8px 18px}#go{background:var(--r)!important;border-color:#ff8a66;font-size:24px!important;font-weight:700}
-@media(max-height:430px),(pointer:coarse) and (orientation:portrait) and (max-width:430px){#ini button,#ini a{min-height:44px;font-size:18px;padding:4px 14px}#ini{gap:9px;padding-bottom:12px}#ini h1{font-size:44px}}
-#carga{display:block!important;width:min(320px,80vw)}#carga[hidden]{display:none!important}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
+#ini h1{margin:0;font-size:clamp(46px,calc(var(--vm)*11),92px);line-height:.9;font-weight:700;text-shadow:5px 5px 0 var(--n)}#ini div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#ini button,#ini a{min-height:52px;font-size:20px;padding:8px 18px}#go{background:var(--r)!important;border-color:#ff8a66;font-size:24px!important;font-weight:700}
+html.chata #ini button,html.chata #ini a{min-height:44px;font-size:18px;padding:4px 14px}html.chata #ini{gap:9px;padding-bottom:12px}html.chata #ini h1{font-size:44px}
+#carga{display:block!important;width:min(320px,calc(var(--vw)*80))}#carga[hidden]{display:none!important}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
 </style>
 <section id="menu" hidden aria-label="Menú"><div><h2>Pausa</h2>
 <button id="bCerrar">Seguir</button><button id="bCarr">Carrera</button><button id="bSitio">Circuito / valle</button><button id="bFull">Pantalla completa</button><button id="bCam">Cámara</button>

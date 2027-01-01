@@ -40,7 +40,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - Cada juego es **un solo HTML que se abre con doble clic y sin conexión**: nada de `fetch`, módulos sueltos ni CDN (`file://` los bloquea).
 - Interfaz oscura, a pantalla completa y con el menú ocultable. Debe ir en PC (teclado y mando), móvil y tablet.
 - Cambios de los dos estilos: mirar siempre capturas de ambos. El pixel art no debe cambiar al tocar el realista.
-- **Siempre en horizontal:** en móvil o tablet en vertical, el `body` se gira 90° por CSS (consulta `(pointer:coarse) and (orientation:portrait)`, `GIR` en el código). Usar `VW()`/`VH()` y `pulX(e)`/`pulY(e)`, nunca `innerWidth` ni `clientX` directos; las consultas por tamaño llevan su variante girada.
+- **Pantalla (`fuentes/pantalla.js`, común a los dos juegos):** el `body` se ajusta a `visualViewport` y se gira 90° si el móvil está en vertical. Nada de `innerWidth`, `clientX`, `vw`/`vh`, `(pointer:coarse)` ni `(orientation)`: usar `VW()`/`VH()`, `pulX(e)`/`pulY(e)`, `--vw`/`--vm`, `PAN.tac`/`PAN.gir` y las clases de `<html>` (`tac`, `gir`, `baja`, `chata`, `mini`, `alta`). Motivo: con «Versión para ordenador» el móvil maqueta a 980 px y dice no ser táctil. `npm run coches` también la copia en los aviones.
 - **Mapas:** giran con el vehículo, lo de delante queda arriba. En los coches, `mapa()`; en los aviones, `map()` y `relieve()` (alturas por casillas de 50 m).
 - Vehículos: vistosos y con rig, detalle óptimo sin superdetalle, nada low poly, sin superficies superpuestas ni piezas que falten. Diseños originales: ni marcas ni copias de modelos firmados.
 - Decir qué no se ha probado (casi siempre, un móvil real).

@@ -2,6 +2,17 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Vuelo Ámbar</title>
+<script>/* Pantalla: el juego se ajusta a lo que de verdad se ve (visualViewport), siempre en horizontal. No se fía de <meta viewport>, de (pointer:coarse) ni de (orientation):
+   con «Versión para ordenador» el navegador maqueta a 980 px, enseña solo una esquina y dice que no hay pantalla táctil.
+   PAN: w,h = medidas del juego; gir = girado 90°; f = ampliación; l,t,a = sitio en la página. Clases en <html>: tac, gir, baja (≤480), chata (≤430), mini, alta. Avisa con el evento «encaja» */
+const PAN={w:0,h:0,f:1,gir:false,tac:false,l:0,t:0,a:0};{const mm=q=>matchMedia(q).matches,H=document.documentElement;let toc=false,ant='';
+const tactil=()=>toc||mm('(pointer:coarse)')||/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>0&&(Math.min(screen.width,screen.height)<=600||innerHeight>innerWidth);
+const encaja=()=>{const v=window.visualViewport,tac=tactil(),a=tac&&v?v.width:innerWidth,b=tac&&v?v.height:innerHeight;if(!(a>0&&b>0))return;const l=tac&&v?v.offsetLeft:0,t=tac&&v?v.offsetTop:0,s=Math.min(screen.width,screen.height),c=Math.min(a,b),f=tac&&s>200&&c>s*1.25?c/s:1,gir=tac&&b>a,w=(gir?b:a)/f,h=(gir?a:b)/f,k=[a,b,l,t,f,tac].map(x=>typeof x==='number'?x.toFixed(2):x).join();if(k===ant)return;ant=k;
+Object.assign(PAN,{w,h,f,gir,tac,l,t,a});const C=(n,x)=>H.classList.toggle(n,x),P=(n,x)=>H.style.setProperty(n,x);C('tac',tac);C('gir',gir);C('baja',h<=480&&w>=640);C('chata',h<=430);C('mini',w<=520);C('alta',h>w);P('--pl',l+'px');P('--pt',t+'px');P('--pw',w+'px');P('--ph',h+'px');P('--vw',w/100+'px');P('--vm',Math.min(w,h)/100+'px');P('--pr',(gir?`translateX(${a}px) rotate(90deg) `:'')+`scale(${f})`);dispatchEvent(new Event('encaja'))};
+encaja();for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{encaja();setTimeout(encaja,120);setTimeout(encaja,500)});document.addEventListener('fullscreenchange',()=>{encaja();setTimeout(encaja,150);setTimeout(encaja,600)});for(const e of['resize','scroll'])window.visualViewport?.addEventListener(e,encaja);setInterval(encaja,700);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!toc){toc=true;encaja()}},true)}
+const VW=()=>PAN.w,VH=()=>PAN.h,pulX=e=>(PAN.gir?e.clientY-PAN.t:e.clientX-PAN.l)/PAN.f,pulY=e=>(PAN.gir?PAN.a-(e.clientX-PAN.l):e.clientY-PAN.t)/PAN.f;
+</script>
 <meta name="claude:search" content="Vuelo Ámbar es un simulador de vuelo arcade en 3D pixel art que se juega en el navegador, en móvil o PC, en pixel art o con gráficos realistas. Se elige entre nueve cazas en un hangar y se vuela sobre lagos, montañas y bosques de otoño infinitos al atardecer, con vista exterior y cabina. Cuatro modos: vuelo libre, carrera de anillos, combate aéreo con cañón y misiles, y persecución por un cañón estrecho. Se juega con controles táctiles recolocables, teclado o mando tipo Xbox con botones asignables.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap">
 <style>
@@ -12,7 +23,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-@media (pointer:coarse) and (orientation:portrait){body{position:fixed;left:100vw;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}.screen{touch-action:pan-x pan-y!important}}
+html.tac body{position:fixed;left:var(--pl);top:var(--pt);width:var(--pw);height:var(--ph);margin:0;transform-origin:0 0;transform:var(--pr)}html.gir .screen{touch-action:pan-x pan-y}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
@@ -20,7 +31,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <style>
 .screen{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:safe center;gap:12px;overflow-y:auto;touch-action:pan-y}
 .screen>*{flex:none}
-h1{margin:0;font-size:clamp(44px,13vmin,84px);line-height:.9;font-weight:700;color:var(--ink);text-shadow:4px 4px 0 var(--dark)}
+h1{margin:0;font-size:clamp(44px,calc(var(--vm)*13),84px);line-height:.9;font-weight:700;color:var(--ink);text-shadow:4px 4px 0 var(--dark)}
 h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 .screen #pp{white-space:pre-line}.screen p{margin:0;max-width:34em;text-shadow:2px 2px 0 var(--dark)}
 .modes{display:grid;gap:8px;width:min(400px,100%)}
@@ -32,7 +43,7 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 .veil{background:#1d1430d9}
 #load{background:#2a1b40;align-items:center;text-align:center}
 #bar{width:220px;height:14px;background:var(--dark);padding:3px}#bar i{display:block;height:100%;width:0;background:var(--gold)}
-@media (min-width:640px) and (max-height:480px),(pointer:coarse) and (orientation:portrait) and (min-height:640px) and (max-width:480px){#menu{display:grid;grid-template-columns:1fr minmax(0,400px);align-content:center;align-items:center}#menu .head{grid-row:1/3}#menu .row{align-self:start}#menu .modes{gap:6px}#menu .modes .b{min-height:42px;padding:4px 14px}#menu .row .b{min-height:42px;padding:4px 12px}#menu{row-gap:10px}#set .row{width:min(640px,100%)}#set{gap:8px}#pause{gap:8px}#pp{font-size:16px;line-height:1.25}}
+html.baja #menu{display:grid;grid-template-columns:1fr minmax(0,400px);align-content:center;align-items:center}html.baja #menu .head{grid-row:1/3}html.baja #menu .row{align-self:start}html.baja #menu .modes{gap:6px}html.baja #menu .modes .b{min-height:42px;padding:4px 14px}html.baja #menu .row .b{min-height:42px;padding:4px 12px}html.baja #menu{row-gap:10px}html.baja #set .row{width:min(640px,100%)}html.baja #set{gap:8px}html.baja #pause{gap:8px}html.baja #pp{font-size:16px;line-height:1.25}
 </style>
 <section class="screen" id="load"><h1>Vuelo Ámbar</h1><p id="lt">Preparando el valle…</p><div id="bar"><i></i></div></section>
 <section class="screen" id="menu" hidden>
@@ -51,8 +62,8 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 #hang h2{font-size:32px}#hang p{font-size:16px;min-height:2.7em}
 .st{display:grid;grid-template-columns:96px 1fr;align-items:center;font-size:16px;row-gap:4px}.st i{display:block;height:12px;background:var(--plum)}.st i b{display:block;height:100%;background:var(--gold)}
 .pick{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.pick .b{justify-content:center}
-@media (orientation:portrait) and (pointer:fine){#hang{align-items:center}#menu{justify-content:flex-end}}
-@media (orientation:landscape),(pointer:coarse) and (orientation:portrait){#hang{align-items:flex-end;justify-content:safe center}}
+html.alta #hang{align-items:center}html.alta #menu{justify-content:flex-end}
+html:not(.alta) #hang{align-items:flex-end;justify-content:safe center}
 </style>
 <section class="screen" id="hang" hidden><div class="p"><h2 id="pn"></h2><p id="pd"></p><div class="st" id="ps"></div>
  <div class="pick"><button class="b" id="pv" aria-label="Anterior">&lt;</button><button class="b" id="pl"></button><button class="b" id="nx" aria-label="Siguiente">&gt;</button></div>
@@ -100,7 +111,7 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 <style>
 #touch{position:fixed;inset:0;pointer-events:none}
 .padon #touch{display:none}
-#toast{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;max-width:min(92vw,520px);padding:8px 14px;background:#1d1430ee;color:#fff1d6;border:2px solid #ffc04d;font:inherit;font-size:14px;text-align:center;pointer-events:none}
+#toast{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;max-width:min(calc(var(--vw)*92),520px);padding:8px 14px;background:#1d1430ee;color:#fff1d6;border:2px solid #ffc04d;font:inherit;font-size:14px;text-align:center;pointer-events:none}
 #touch>*{position:absolute;pointer-events:auto}
 #zone{left:0;top:18%;bottom:0;width:46%}
 #touch>*{transform:translate(-50%,-50%)}
@@ -112,11 +123,11 @@ h2{margin:0;font-size:36px;line-height:1.05;text-shadow:3px 3px 0 var(--dark)}
 #kT{background:#e2472fb3}#kC,#kP{border-radius:0;font-size:15px}
 #touch.edit{background:#1d143099}#touch.edit #zone{pointer-events:none}#touch.edit #base{pointer-events:auto}
 #touch.edit>*{cursor:grab}#touch.edit .k,#touch.edit #base{box-shadow:inset 0 0 0 3px var(--gold)}
-#ebar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,80vw)}
+#ebar{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,calc(var(--vw)*80))}
 #ebar p{grid-column:1/3;margin:0;text-align:center;font-size:16px;text-shadow:2px 2px 0 var(--dark)}#ebar .b{justify-content:center;font-size:17px;padding:6px}
-@media (orientation:portrait) and (pointer:fine){#ebar{top:36%}}
+html.alta #ebar{top:36%}
 #safe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (hover:hover) and (pointer:fine){#zone,#base,#kT,#kB,#kG,#kM,#kR,#move{display:none}}
+html:not(.tac) #zone,html:not(.tac) #base,html:not(.tac) #kT,html:not(.tac) #kB,html:not(.tac) #kG,html:not(.tac) #kM,html:not(.tac) #kR,html:not(.tac) #move{display:none}
 </style>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="touch" hidden>
@@ -407,8 +418,6 @@ const mPost=new T.ShaderMaterial({uniforms:{c:{value:null},z:{value:null},px:{va
 pScene.add(new T.Mesh(new T.PlaneGeometry(2,2),mPost));
 const pMesh=pScene.children[0],pm=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:mPost.vertexShader,fragmentShader:f,depthTest:false,depthWrite:false}),mRe=pm(PREAL,{c:{value:null},b:{value:null},hit:mPost.uniforms.hit}),mBl=pm(BLO,{c:{value:null},d:{value:new T.Vector2()},um:{value:0}}),QL=[540,800,1200];let b1,b2;
 function brillo(){const p=(o,d,x,y,um)=>{mBl.uniforms.c.value=o;mBl.uniforms.d.value.set(x,y);mBl.uniforms.um.value=um;R.setRenderTarget(d);R.render(pScene,pCam)};pMesh.material=mBl;p(rt.texture,b1,1/b1.width,0,1.25);p(b1.texture,b2,0,1/b1.height,0);p(b2.texture,b1,2.6/b1.width,0,0);p(b1.texture,b2,0,2.6/b1.height,0)}
-/* Siempre en horizontal: en un móvil o tablet en vertical la página se gira 90° por CSS. VW/VH son el ancho y alto del juego; pulX/pulY, el toque en sus coordenadas */
-const GIR=matchMedia('(pointer:coarse) and (orientation:portrait)'),VW=()=>GIR.matches?innerHeight:innerWidth,VH=()=>GIR.matches?innerWidth:innerHeight,pulX=e=>GIR.matches?e.clientY:e.clientX,pulY=e=>GIR.matches?innerWidth-e.clientX:e.clientY;
 function resize(){const w=VW()||800,h=VH()||400,s=S.res?288:210,k=s/min(w,h);W=max(2,Math.round(w*k));H=max(2,Math.round(h*k));
  if(max(W,H)>900){const q=900/max(W,H);W=floor(W*q);H=floor(H*q)}
  let rw=W,rh=H;if(S.est){let q=min(QL[S.cal]/min(w,h),devicePixelRatio||1);q=min(q,2400/max(w,h));rw=max(2,Math.round(w*q));rh=max(2,Math.round(h*q))}
@@ -416,10 +425,10 @@ function resize(){const w=VW()||800,h=VH()||400,s=S.res?288:210,k=s/min(w,h);W=m
  if(S.est){rt=new T.WebGLRenderTarget(rw,rh,{type:T.HalfFloatType,samples:S.cal?4:2});const o={type:T.HalfFloatType,depthBuffer:false};b1=new T.WebGLRenderTarget(max(1,rw>>2),max(1,rh>>2),o);b2=b1.clone();mRe.uniforms.c.value=rt.texture;mRe.uniforms.b.value=b2.texture}
  else rt=new T.WebGLRenderTarget(W,H,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(W,H,T.UnsignedIntType)});
  mPost.uniforms.c.value=rt.texture;mPost.uniforms.z.value=rt.depthTexture;mPost.uniforms.px.value.set(1/W,1/H);cam.aspect=W/H;cam.updateProjectionMatrix();dash=null}
-let dash=null;addEventListener('resize',resize);GIR.addEventListener?.('change',()=>{resize();layout()});resize();
+let dash=null;addEventListener('encaja',()=>{resize();layout()});resize();
 
 /* ---------- Mundo por trozos ---------- */
-const CS=600,SEG=26,LEJ=matchMedia('(pointer:coarse)').matches?6:8;let RAD=S.est?LEJ:6;const chunks=new Map();
+const CS=600,SEG=26,LEJ=PAN.tac?6:8;let RAD=S.est?LEJ:6;const chunks=new Map();
 const N1=SEG+1,flat=new Float32Array(N1*N1*3),idx=[];
 for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const k=(j*N1+i)*3;flat[k]=i/SEG*CS;flat[k+2]=j/SEG*CS;if(i<SEG&&j<SEG){const a=j*N1+i;idx.push(a,a+N1,a+1,a+1,a+N1,a+N1+1)}}
 const index=new T.BufferAttribute(new Uint16Array(idx),1),flatA=new T.BufferAttribute(flat,3);
@@ -657,7 +666,7 @@ const keep=()=>{const w=VW(),h=VH(),o=S.lay[w>h?'h':'v']={};for(const k in KS)o[
 const setEdit=v=>{edit=v;$('touch').classList.toggle('edit',v);show('touch',v);show('ebar',v);show('set',!v);layout()};
 $('move').onclick=()=>setEdit(true);$('eOk').onclick=()=>setEdit(false);$('eRes').onclick=()=>{S.lay={};S.ts=1;save();layout()};
 $('eSize').onclick=()=>{S.ts=S.ts==1?1.18:S.ts>1?.84:1;save();layout()};$('eMir').onclick=()=>{for(const k in KS)if(k!='kC'&&k!='kP')$(k).style.left=VW()-parseFloat($(k).style.left)+'px';keep();layout()};
-addEventListener('resize',layout);layout();
+layout();
 const hold=(id,k,f)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');if(k)inp[k]=1;f?.()});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('on');if(k)inp[k]=0})};
 hold('kT','turbo');hold('kB','brake');hold('kG','gun');hold('kM',0,()=>fire());hold('kR',0,()=>roll());
 $('kC').onclick=()=>nextCam();$('kP').onclick=()=>pause();
@@ -668,7 +677,7 @@ addEventListener('keydown',e=>{if(kbL)return;const A=kAct(e.code);
  for(const a of A)({mis:fire,roll,cam:nextCam,tgt:cycleTarget,pause})[a]?.()});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
-addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const s=iOS?-1:1,x=g.x*s,y=g.y*s,z=g.z*s,a=((screen.orientation?.angle??window.orientation??0)+(GIR.matches?90:0)+360)%360;
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;const s=iOS?-1:1,x=g.x*s,y=g.y*s,z=g.z*s,a=((screen.orientation?.angle??window.orientation??0)+(PAN.gir?90:0)+360)%360;
  const r=a==90?-y:a==270?y:a==180?-x:x,u=a==90?x:a==270?-x:a==180?-y:y;const ro=atan2(-r,hypot(u,z)),pt=atan2(z,u);tilt=tilt?{r:lerp(tilt.r,ro,.3),p:lerp(tilt.p,pt,.3)}:{r:ro,p:pt}});
 async function askTilt(){try{if(typeof DeviceMotionEvent!='undefined'&&DeviceMotionEvent.requestPermission)await DeviceMotionEvent.requestPermission()}catch(e){}await new Promise(r=>setTimeout(r,700));
  if(!tilt){S.ctl='stick';save();paintSet();$('tip').textContent='Aquí el navegador no deja leer la inclinación. Sigue activo el stick; la inclinación funciona con el HTML descargado y abierto en Chrome si el móvil lo permite.'}else $('tip').textContent='Inclinación lista. La postura al empezar a volar será el centro.'}
@@ -727,7 +736,7 @@ function padGame(g,v){
 function navList(){const root=!$('ebar').hidden?$('ebar'):[...document.querySelectorAll('.screen')].find(s=>!s.hidden&&s.id!='load');
  return root?[...root.querySelectorAll('button')].filter(x=>x.offsetParent!==null):[]}
 function setNav(el){document.querySelector('.pf')?.classList.remove('pf');navEl=el;if(el){el.classList.add('pf');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}}
-function navMove(d){const L=navList();if(!navEl||!L.includes(navEl))return;const caja=e=>{const r=e.getBoundingClientRect();return GIR.matches?{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}:r},r=caja(navEl),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+function navMove(d){const L=navList();if(!navEl||!L.includes(navEl))return;const caja=e=>{const r=e.getBoundingClientRect();return PAN.gir?{left:r.top,top:PAN.a-r.right,width:r.height,height:r.width}:r},r=caja(navEl),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
  for(const el of L){if(el==navEl)continue;const q=caja(el),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,
   m=d=='u'?-y:d=='d'?y:d=='l'?-x:x,sd=d=='u'||d=='d'?abs(x):abs(y);if(m<4)continue;const s=m+sd*2.2;if(s<bs){bs=s;best=el}}
  if(best)setNav(best)}
