@@ -28,6 +28,7 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 npm install          # una vez (Node 20 o más)
 npm run coches       # monta coches/index.html
 npm run probar       # abre los juegos sin conexión, conduce una vuelta con cada coche y deja capturas
+npm run version      # pone la versión nueva en el menú y los juegos
 npm run ver          # http://localhost:8080 y la IP para el móvil en la misma wifi
 npm run naves        # modelos/naves/*.glb -> aligera e incrusta en aviones/index.html
 npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
@@ -42,6 +43,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - Interfaz oscura, a pantalla completa y con el menú ocultable. Debe ir en PC (teclado y mando), móvil y tablet.
 - Cambios de los dos estilos: mirar siempre capturas de ambos. El pixel art no debe cambiar al tocar el realista.
 - **Pantalla (`fuentes/pantalla.js`, común a los dos juegos):** el `body` se ajusta a `visualViewport` y se gira 90° si el móvil está en vertical. Nada de `innerWidth`, `clientX`, `vw`/`vh`, `(pointer:coarse)` ni `(orientation)`: usar `VW()`/`VH()`, `pulX(e)`/`pulY(e)`, `--vw`/`--vm`, `PAN.tac`/`PAN.gir` y las clases de `<html>` (`tac`, `gir`, `baja`, `chata`, `mini`, `alta`). Motivo: con «Versión para ordenador» el móvil maqueta a 980 px y dice no ser táctil. `npm run coches` también la copia en los aviones.
+- **Versión (`fuentes/version.js`):** el menú y los juegos llevan la misma versión, que también está en `version.json`. Al abrir con conexión la comparan y, si hay otra, saltan solos a `?v=…`. Es el único `fetch` permitido, y con `file://` no se usa. Tras tocar `index.html` o `aviones/index.html` a mano: `npm run version` (`npm run coches` ya lo hace).
 - **Mapas:** giran con el vehículo, lo de delante queda arriba. En los coches, `mapa()`; en los aviones, `map()` y `relieve()` (alturas por casillas de 50 m).
 - Vehículos: vistosos y con rig, detalle óptimo sin superdetalle, nada low poly, sin superficies superpuestas ni piezas que falten. Diseños originales: ni marcas ni copias de modelos firmados.
 - Decir qué no se ha probado (casi siempre, un móvil real).

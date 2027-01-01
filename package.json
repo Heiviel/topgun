@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "coches": "node fuentes/herramientas/montar-coches.mjs",
-    "naves": "node fuentes/herramientas/montar-naves.mjs",
+    "coches": "node fuentes/herramientas/montar-coches.mjs && npm run -s version",
+    "version": "node fuentes/herramientas/version.mjs",
+    "naves": "node fuentes/herramientas/montar-naves.mjs && npm run -s version",
     "modelos": "node fuentes/herramientas/aligerar-modelos.mjs",
     "probar": "node fuentes/herramientas/probar.mjs",
     "ver": "node fuentes/herramientas/servidor.mjs"
