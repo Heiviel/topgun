@@ -56,7 +56,7 @@ html.mini #mapa{width:76px;height:76px}html.mini #aviso{font-size:21px}
 #ini{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px max(20px,var(--de)) max(22px,var(--ab)) max(20px,var(--iz));background:linear-gradient(#1d143000 35%,#1d1430d0)}
 #ini h1{margin:0;font-size:clamp(46px,calc(var(--vm)*11),92px);line-height:.9;font-weight:700;text-shadow:5px 5px 0 var(--n)}#ini div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#ini button,#ini a{min-height:52px;font-size:20px;padding:8px 18px}#go{background:var(--r)!important;border-color:#ff8a66;font-size:24px!important;font-weight:700}
 html.chata #ini button,html.chata #ini a{min-height:44px;font-size:18px;padding:4px 14px}html.chata #ini{gap:9px;padding-bottom:12px}html.chata #ini h1{font-size:44px}
-#carga{display:block!important;width:min(320px,calc(var(--vw)*80))}#carga[hidden]{display:none!important}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
+#carga{display:block!important;width:min(320px,calc(var(--vw)*80))}#carga[hidden]{display:none!important}#gira{display:none;margin:8px 0 0;color:var(--a)}html.gir #gira{display:block}#carga:not([hidden])~div button{opacity:.4;pointer-events:none}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
 </style>
 <section id="menu" hidden aria-label="Menú"><div><h2>Pausa</h2>
 <button id="bCerrar">Seguir</button><button id="bCarr">Carrera</button><button id="bSitio">Circuito / valle</button><button id="bFull">Pantalla completa</button><button id="bCam">Cámara</button>
@@ -64,7 +64,7 @@ html.chata #ini button,html.chata #ini a{min-height:44px;font-size:18px;padding:
 <button id="bMec">Ver mecánica</button><button id="bPx">Píxel</button><button id="bHud">Indicadores</button><button id="bSon">Sonido</button>
 <button id="bGlo">Reponer globos</button><button id="bOtro" hidden>Otro coche</button><!--VOLVER-->
 <p class="tecl">Flechas o WASD: conducir. Espacio: freno de mano. C cámara, X cambiar de coche, P cambiar de estilo, R volver a la vía, L luces, F pantalla completa, H ocultar indicadores, M menú. También vale un mando.</p></div></section>
-<section id="ini"><h1>Ruta Ámbar</h1><div id="carga"><span id="msg">Preparando el valle</span><div id="barra"><i></i></div></div>
+<section id="ini"><h1>Ruta Ámbar</h1><div id="carga"><span id="msg">Descargando</span><div id="barra"><i></i></div><p id="gira">Gira el móvil hacia la izquierda</p></div>
 <div><button data-coche="Tejon">Tejón 4x4</button><button data-coche="Lince">Lince GT</button><button data-coche="Uro">Uro R</button><button data-coche="Orix">Órix</button></div><div><button data-est="0">Pixel art</button><button data-est="1">Realista</button></div><div><button id="go" hidden>Conducir</button><button id="goC" hidden>Carrera</button><!--VOLVER--></div></section>
 <section class="pan" id="carr" hidden aria-label="Carrera"><div><h2>Carrera</h2><p id="cQ"></p>
 <div class="fil"><span>Pista</span><button data-pi="cir">Circuito</button><button data-pi="val">Ruta del valle</button></div><div class="fil"><span>Vueltas</span><button data-vu="1">1</button><button data-vu="2">2</button><button data-vu="3">3</button></div><div class="fil"><span>Rivales</span><button data-ni="0">Fácil</button><button data-ni="1">Normal</button><button data-ni="2">Difícil</button></div>

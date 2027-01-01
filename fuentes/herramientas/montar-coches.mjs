@@ -12,6 +12,8 @@ let h=t('fuentes/coches/pagina.html');
 const PA=t('fuentes/pantalla.js').trim(),av=t('aviones/index.html'),nu=av.replace(/<script>\/\*(PANTALLA\*\/<|\ Pantalla:)[\s\S]*?(\/script>)/,(m,a)=>'<script>'+PA+'\n</script>');if(!nu.includes(PA))throw Error('Falta el hueco de pantalla en aviones');if(nu!==av)escribe(R('aviones/index.html'),nu);
 h=pon(h,'/*PANTALLA*/',PA+'\n');
 h=pon(h,'/*FUENTES*/',[500,700].map(w=>`@font-face{font-family:'Pixelify Sans';font-weight:${w};src:url(data:font/woff2;base64,${b64(`node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`)}) format('woff2')}`).join(''));
-h=pon(h,'<!--GUION-->',coches.map(n=>`<script type="text/plain" id="glb-${n}">${b64(`fuentes/coches/modelos/${n}.glb`)}</script>\n`).join('')+'<script type="module">'+o.text.split('</script').join('<\\/script')+'</script>');
+// los modelos van en trozos: tras cada uno, la barra de carga avanza con lo que se ha descargado de verdad
+const TZ=400000,tz=coches.flatMap(n=>{const d=b64(`fuentes/coches/modelos/${n}.glb`),r=[];for(let i=0;i<d.length;i+=TZ)r.push([n,d.slice(i,i+TZ)]);return r}),modelos='<script>function baja(p){document.querySelector("#barra i").style.width=p*.7+"%";document.getElementById("msg").textContent="Descargando "+p+" %"}</script>\n'+tz.map(([n,d],i)=>`<script type="text/plain" data-glb="${n}">${d}</script><script>baja(${Math.round((i+1)/tz.length*100)})</script>\n`).join('');
+h=pon(h,'<!--GUION-->',modelos+'<script type="module">'+o.text.split('</script').join('<\\/script')+'</script>');
 h=pon(h,'<!--VOLVER-->','<a class="b" href="../index.html">Otros juegos</a>');h=pon(h,'<!--ENLACES-->','<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../img/icono-192.png">');
 escribe(R('coches/index.html'),h);console.log('coches/index.html',(h.length/1e6).toFixed(1)+' MB:',coches.join(', '));
