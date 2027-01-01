@@ -3,7 +3,7 @@
 <title>Banco de pruebas</title>
 <script>/*VERSION*//* Versión: compara esta página con version.json sin pasar por la caché. Si hay otra más nueva, al abrir salta sola a una dirección nueva (?v=), que el navegador no puede tener guardada;
    si ya estabas dentro (la app sigue viva en segundo plano), enseña un botón para actualizar. Sin conexión o con doble clic (file:) no hace nada */
-(()=>{const V="1-1-27 20.06",M="./";let pide=0;const pon=()=>{for(const e of document.querySelectorAll('[data-ver]'))e.textContent='Versión '+V};addEventListener('DOMContentLoaded',pon);
+(()=>{const V="1-1-27 20.14",M="./";let pide=0;const pon=()=>{for(const e of document.querySelectorAll('[data-ver]'))e.textContent='Versión '+V};addEventListener('DOMContentLoaded',pon);
 if(!/^https?:$/.test(location.protocol))return;const ir=v=>{const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)};
 const enl=v=>{const f=()=>document.querySelectorAll('a[href*="index.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('v',v);a.href=u.href});document.readyState==='loading'?addEventListener('DOMContentLoaded',f):f()};
 const boton=v=>{if(document.getElementById('bVer'))return;const b=document.createElement('button');b.id='bVer';b.textContent='Hay versión nueva: toca para actualizar';b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99;padding:10px 16px;font:inherit;font-size:17px;color:#1d1430;background:#ffc04d;border:0;cursor:pointer;pointer-events:auto';b.onclick=()=>ir(v);document.body.append(b)};
@@ -27,13 +27,18 @@ a::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(t
 a div{position:relative;z-index:1;padding:20px;width:100%}
 h2{margin:0 0 4px;font-size:44px;line-height:1;font-weight:700}p{margin:0;max-width:26em}
 a:hover img,a:focus-visible img{transform:scale(1.05)}a:focus-visible{outline:4px solid #ffb43a;outline-offset:-4px}
+h1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}#act{min-height:44px;margin:-8px 0 -8px auto;padding:0 16px;font:inherit;font-size:18px;font-weight:500;color:#f6ead6;background:#3a2c26;border:0;cursor:pointer}#act:disabled{background:none;opacity:.75}#act.ya{background:#ffc04d;color:#1d1430;font-weight:700}[hidden]{display:none!important}
 @media(max-width:760px),(orientation:portrait){main{grid-template-columns:minmax(0,1fr)}h2{font-size:36px}a div{padding:14px 20px}}
 @media(max-height:480px) and (orientation:landscape){h1{padding:8px 16px;font-size:24px}h2{font-size:30px}p{font-size:16px}a{min-height:180px}main{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<h1>Banco de pruebas <small data-ver style="font-size:16px;font-weight:500;opacity:.65"></small></h1>
+<h1>Banco de pruebas <small data-ver style="font-size:16px;font-weight:500;opacity:.65"></small><button id="act" hidden></button></h1>
 <main>
 <!-- Para añadir un juego: carpeta nueva con su index.html, imagen en img/ y otra línea como estas -->
 <a href="aviones/index.html" style="--c:#7a3f4a;--p:50% 22%"><img src="img/aviones.jpg" alt=""><div><h2>Vuelo Ámbar</h2><p>Cazas en pixel art o realista: vuelo libre, anillos, carrera, combate y cañón</p></div></a>
 <a href="coches/index.html" style="--c:#8a4a35;--p:50% 60%"><img src="img/coches.jpg" alt=""><div><h2>Ruta Ámbar</h2><p>Mundo abierto en pixel art o realista con el Tejón 4x4, el Lince GT, el Uro R y el Órix: carretera, monte, saltos, globos y carreras</p></div></a>
-</main></body></html>
+</main>
+<script>/* Solo dentro de la app de Android: cuenta cómo va la actualización y deja pedirla a mano */
+if(window.App&&App.estado){const b=document.getElementById('act'),T={dia:()=>'Buscar actualización',busca:()=>'Buscando versión nueva…',baja:x=>'Bajando versión nueva: '+x+' MB',hay:x=>'Bajar la versión '+x+' con datos',lista:()=>'Instalando…',red:()=>'Sin conexión: reintentar',fallo:x=>'No se pudo actualizar ('+x+'): reintentar'};let ped=0;
+const ve=()=>{const[e,x]=App.estado().split('|');b.textContent=e==='dia'&&ped?'Ya tienes la última versión':T[e](x);b.disabled=/^(busca|baja|lista)$/.test(e);b.className=e==='hay'?'ya':'';b.hidden=false};b.onclick=()=>{ped=1;App.busca();ve()};ve();setInterval(ve,400)}</script>
+</body></html>
