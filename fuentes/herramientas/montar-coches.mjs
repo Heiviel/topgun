@@ -2,8 +2,10 @@
 import {readFileSync as lee,writeFileSync as escribe} from 'node:fs';import {fileURLToPath} from 'node:url';import {build} from 'esbuild';
 const R=p=>fileURLToPath(new URL('../../'+p,import.meta.url)),t=p=>lee(R(p),'utf8').replace(/\r\n/g,'\n'),b64=p=>lee(R(p)).toString('base64');
 const juego=t('fuentes/coches/juego.js'),i=juego.indexOf('const COCHES={'),coches=[...juego.slice(i,juego.indexOf('let CO=',i)).matchAll(/^ (\w+):\{titulo:/gm)].map(m=>m[1]); // un GLB por cada entrada de COCHES
+const cir=t('fuentes/coches/circuito.js').split('//---- ESCENARIO');
+// carrera.js y circuito.js no son módulos: van en /*CARRERA*/, /*CIRCUITO*/ y /*ESCENARIO*/.
 // carrera.js no es un módulo: se pega dentro de juego.js, en /*CARRERA*/, porque usa todo su estado
-const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false,plugins:[{name:'carrera',setup(b){b.onLoad({filter:/juego\.js$/},()=>({contents:juego.replace('/*CARRERA*/',()=>t('fuentes/coches/carrera.js')),loader:'js'}))}}]});
+const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false,plugins:[{name:'carrera',setup(b){b.onLoad({filter:/juego\.js$/},()=>({contents:juego.replace('/*CARRERA*/',()=>t('fuentes/coches/carrera.js')).replace('/*CIRCUITO*/',()=>cir[0]).replace('/*ESCENARIO*/',()=>cir[1]),loader:'js'}))}}]});
 const pon=(s,a,b)=>{if(!s.includes(a))throw Error('Falta '+a+' en pagina.html');return s.split(a).join(b)};
 let h=t('fuentes/coches/pagina.html');
 h=pon(h,'/*FUENTES*/',[500,700].map(w=>`@font-face{font-family:'Pixelify Sans';font-weight:${w};src:url(data:font/woff2;base64,${b64(`node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-${w}-normal.woff2`)}) format('woff2')}`).join(''));

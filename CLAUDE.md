@@ -11,6 +11,7 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `coches/index.html` | Ruta Ámbar montado (22,7 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
 | `fuentes/coches/carrera.js` | Modo carrera. No es un módulo: se pega en `juego.js` donde pone `/*CARRERA*/` | Sí |
+| `fuentes/coches/circuito.js` | Circuito de carreras. Se pega en dos huecos: `/*CIRCUITO*/` (trazado y terreno) y `/*ESCENARIO*/` (decorado) | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
 | `fuentes/coches/pagina.html` | HTML, CSS y menús | Sí |
 | `fuentes/coches/modelos/*.glb` | Coches aligerados que van dentro del juego | No: `npm run modelos` |
@@ -34,7 +35,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 
 ## Cómo trabajar aquí
 - Responder en español y conciso. Primero la solución de base, aunque sea drástica; nada de parches si hay una limpia. Avisar si el enfoque no es el adecuado.
-- **Subir siempre los cambios a `main` sin preguntar** (lo pidió el usuario el 1-1-2027), pero solo con `npm run probar` en verde: `main` es público.
+- **Subir siempre los cambios a `main` sin preguntar** (lo pidió el usuario el 1-1-2027), en una sola subida al acabar el trabajo y solo con `npm run probar` en verde: `main` es público.
 - Pocos repositorios: lo nuevo va como carpeta de este y una línea en el menú.
 - Cada juego es **un solo HTML que se abre con doble clic y sin conexión**: nada de `fetch`, módulos sueltos ni CDN (`file://` los bloquea).
 - Interfaz oscura, a pantalla completa y con el menú ocultable. Debe ir en PC (teclado y mando), móvil y tablet.
@@ -50,7 +51,8 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - **Física:** `paso(dt)` a 240 Hz, cuatro muelles y elipse de fricción. `giro` [asfalto, tierra] en `COCHES` es el agarre lateral extra (1,6 y 1,7 por defecto): si un coche gira poco a velocidad, subir eso y no `dir`, que solo cuenta despacio. Con freno de mano se anula, para derrapar.
 - **Giro táctil:** franja horizontal flotante; el centro es donde se apoya el pulgar en la mitad izquierda (`#volante`), con recorrido de 66 px. Sin recuadros: al usuario no le gustan.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
-- **Carrera (`carrera.js`):** los rivales son los otros modelos de `COCHES`, sin duplicar. Van por raíles blandos sobre `anillo` (`s`, `o`), chocan con el jugador y se posan con `posa()` a través de `como()`. El ritmo sale de `perfil()` del coche del jugador; dificultad en `NIV`. De lejos usan una malla ligera hecha al vuelo (`aligera`).
+- **Carrera (`carrera.js`):** los rivales son los otros modelos de `COCHES`, sin duplicar. Van por raíles blandos sobre la pista activa `TR` (`PIS.cir` o `PIS.val`: nodos, paso `D`, trazada `lin` y su curvatura `c`), con `s` a lo largo y `o` hacia la derecha, chocan con el jugador y se posan con `posa()` a través de `como()`. El ritmo sale de `perfil()` del coche del jugador; dificultad en `NIV`. De lejos usan una malla ligera hecha al vuelo (`aligera`).
+- **Circuito (`circuito.js`):** puntos del trazado en `TRZ`, relativos a `CIX,CIZ`; `nat()` allana ahí una vega. Grava (`GRV`), vallas, pianos, gradas y avisos de frenada se colocan solos según la curvatura. `zona()` dice si se pisa grava (frena) o boxes. Tipo de vía 2; sombreador `tp` 2 pista, 3 grava, 4 boxes.
 - **Estilos:** `mat(vs, fs, {re})` guarda las dos versiones del sombreador; `estilo(0|1)` activa el `#define REAL`. Pixel art: baja resolución, contornos, 13 niveles y tramado Bayer. Realista: luz lineal en HalfFloat, sombras suaves, brillo y ACES. La calidad baja sola si va por debajo de 27 fps.
 - **Guardado:** `localStorage` `ruta-ambar` (Vuelo Ámbar usa `vuelo-ambar`). No cambiar las claves: se perderían los récords.
 - **Pruebas:** `window.__para=true` detiene el bucle y `window.__t` da acceso a todo.
