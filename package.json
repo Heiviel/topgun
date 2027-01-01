@@ -8,6 +8,7 @@
     "naves": "node fuentes/herramientas/montar-naves.mjs && npm run -s version",
     "modelos": "node fuentes/herramientas/aligerar-modelos.mjs",
     "probar": "node fuentes/herramientas/probar.mjs",
+    "apk": "bash android/montar.sh",
     "ver": "node fuentes/herramientas/servidor.mjs"
   },
   "devDependencies": {

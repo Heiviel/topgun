@@ -17,6 +17,8 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `fuentes/coches/pagina.html` | HTML, CSS y menús | Sí |
 | `fuentes/coches/modelos/*.glb` | Coches aligerados que van dentro del juego | No: `npm run modelos` |
 | `fuentes/coches/orix/` | Código de Blender del Órix (modelo, pintura, horneado, comprobaciones) | Sí |
+| `android/` | App de Android (APK) con los dos juegos dentro | Sí |
+| `version.json`, `archivos.txt` | Versión y huellas de lo publicado; los lee la web y la APK | No: `npm run version` |
 | `fuentes/herramientas/` | Montar, aligerar, probar y servir | Sí |
 | `modelos/` | `.blend` y `.glb` completos. Solo en local, fuera de git | Se regeneran con la skill |
 | `.claude/skills/vehiculos-3d-juego/` | Método y scripts para modelar coches en Blender | Sí |
@@ -29,6 +31,7 @@ npm install          # una vez (Node 20 o más)
 npm run coches       # monta coches/index.html
 npm run probar       # abre los juegos sin conexión, conduce una vuelta con cada coche y deja capturas
 npm run version      # pone la versión nueva en el menú y los juegos
+npm run apk          # monta trabajo/apk/Juegos-Ambar.apk (herramientas en android/montar.sh)
 npm run ver          # http://localhost:8080 y la IP para el móvil en la misma wifi
 npm run naves        # modelos/naves/*.glb -> aligera e incrusta en aviones/index.html
 npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
@@ -44,6 +47,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - Cambios de los dos estilos: mirar siempre capturas de ambos. El pixel art no debe cambiar al tocar el realista.
 - **Pantalla (`fuentes/pantalla.js`, común a los dos juegos):** el `body` se ajusta a `visualViewport` y se gira 90° si el móvil está en vertical. Nada de `innerWidth`, `clientX`, `vw`/`vh`, `(pointer:coarse)` ni `(orientation)`: usar `VW()`/`VH()`, `pulX(e)`/`pulY(e)`, `--vw`/`--vm`, `PAN.tac`/`PAN.gir` y las clases de `<html>` (`tac`, `gir`, `baja`, `chata`, `mini`, `alta`). Motivo: con «Versión para ordenador» el móvil maqueta a 980 px y dice no ser táctil. `npm run coches` también la copia en los aviones.
 - **Versión (`fuentes/version.js`):** el menú y los juegos llevan la misma versión, que también está en `version.json`. Al abrir con conexión la comparan y, si hay otra, saltan solos a `?v=…`. Es el único `fetch` permitido, y con `file://` no se usa. Tras tocar `index.html` o `aviones/index.html` a mano: `npm run version` (`npm run coches` ya lo hace).
+- **APK (`android/`, `com.heiviel.juegosambar`):** un WebView que sirve los juegos desde dentro. Con wifi compara `archivos.txt` con el publicado, baja lo que cambie, comprueba las huellas y lo estrena al volver al menú: **para cambiar los juegos basta con subir a `main`**, sin APK nueva. Solo hace falta otra APK si se toca `android/` (subir `versionCode`). La clave `android/clave.jks` no está en git porque el repositorio es público: la guarda el usuario, y sin ella no se puede actualizar la app instalada.
 - **Mapas:** giran con el vehículo, lo de delante queda arriba. En los coches, `mapa()`; en los aviones, `map()` y `relieve()` (alturas por casillas de 50 m).
 - Vehículos: vistosos y con rig, detalle óptimo sin superdetalle, nada low poly, sin superficies superpuestas ni piezas que falten. Diseños originales: ni marcas ni copias de modelos firmados.
 - Decir qué no se ha probado (casi siempre, un móvil real).

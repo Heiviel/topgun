@@ -63,6 +63,7 @@ const D=4,GH=new Map();const gh=(i,j)=>{const k=i*65536+j;let h=GH.get(k);if(h==
 function suelo(x,z){const a=x/D,b=z/D,i=floor(a),j=floor(b),u=a-i,v=b-j,h00=gh(i,j),h10=gh(i+1,j),h01=gh(i,j+1),h11=gh(i+1,j+1);return u+v<1?h00+(h10-h00)*u+(h01-h00)*v:h11+(h01-h11)*(1-u)+(h10-h11)*(1-v)}
 
 /* ---------- Render en baja resolución ---------- */
+if(!document.createElement('canvas').getContext('webgl2')){$('msg').textContent='Este navegador no tiene gráficos 3D (WebGL 2): prueba con otro';throw Error('sin WebGL 2')}
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high-performance'});R.outputColorSpace=T.LinearSRGBColorSpace;R.autoClear=true;
 const esc=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.22,4200);let W=600,H=270,rt;
 const SUN=V(-.55,.40,-.74).normalize(),MS=1024,shRT=new T.WebGLRenderTarget(MS,MS,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(MS,MS,T.UnsignedIntType)}),shC=new T.OrthographicCamera(-26,26,26,-26,1,160);shC.layers.set(1);

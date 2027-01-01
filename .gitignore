@@ -1,5 +1,7 @@
 node_modules/
 trabajo/
+# Clave de firma de la APK: nunca en el repositorio, que es público
+*.jks
 __pycache__/
 *.blend1
 .claude/settings.local.json
