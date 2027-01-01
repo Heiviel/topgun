@@ -15,15 +15,16 @@ body{color:var(--c);font:500 18px/1.25 "Pixelify Sans",ui-monospace,monospace;us
 button,a.b{font:inherit;color:var(--c);background:#1d1430e0;border:2px solid #3d2d5c;border-radius:0;min-height:44px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #0f0a1c}
 button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}button[aria-pressed=true]{background:var(--r);border-color:#ff8a66}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (pointer:coarse) and (orientation:portrait){body{position:fixed;left:100vw;top:0;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}:root{--iz:max(12px,env(safe-area-inset-top));--de:max(12px,env(safe-area-inset-bottom));--ar:max(10px,env(safe-area-inset-right));--ab:max(12px,env(safe-area-inset-left))}#menu{touch-action:pan-x pan-y!important}}
 </style></head><body>
 <canvas id="c" aria-label="Ruta Ámbar"></canvas>
 <style>
 .hud{position:fixed;pointer-events:none;text-shadow:3px 3px 0 var(--n)}
 #vv{left:var(--iz);top:var(--ar)}#vel{font-size:54px;line-height:.9;font-weight:700;font-variant-numeric:tabular-nums}#vv small{color:var(--a);font-size:20px;margin-left:6px}#vta{font-size:20px;min-height:24px}
-#mm{right:calc(var(--de) + 58px);top:var(--ar);text-align:right;display:flex;gap:10px;align-items:flex-start}#mapa{width:96px;height:96px;image-rendering:pixelated;background:#1d143099;border:2px solid #3d2d5c}#mm b{font-size:22px;color:var(--a)}
-#bMenu{position:fixed;right:var(--de);top:var(--ar);width:46px;height:46px;padding:0;opacity:.75;z-index:5}#bMenu i{display:block;width:20px;height:3px;background:var(--c);box-shadow:0 -7px 0 var(--c),0 7px 0 var(--c)}
+#mm{right:calc(var(--de) + 58px + 112px);top:var(--ar);text-align:right;display:flex;gap:10px;align-items:flex-start}#mapa{width:96px;height:96px;background:#1d1430d9;border:2px solid #3d2d5c}#mm b{font-size:22px;color:var(--a)}
+#bMenu{position:fixed;right:var(--de);top:var(--ar);width:46px;height:46px;padding:0;opacity:.75;z-index:5}#bVista{position:fixed;width:104px;right:calc(var(--de) + 54px);top:var(--ar);height:46px;padding:0 10px;opacity:.85;z-index:5}#bMenu i{display:block;width:20px;height:3px;background:var(--c);box-shadow:0 -7px 0 var(--c),0 7px 0 var(--c)}
 #aviso{position:fixed;left:50%;top:22%;transform:translateX(-50%);font-size:28px;font-weight:600;text-shadow:3px 3px 0 var(--n);white-space:nowrap;pointer-events:none;color:var(--a)}
-body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #tac,.sinhud .hud{display:none!important}.sinhud #bMenu{opacity:.28}
+body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #bVista,body:not(.jug) #tac,.sinhud .hud{display:none!important}.sinhud #bMenu,.sinhud #bVista{opacity:.28}
 #tac{display:none}#tac button{position:fixed;background:#1d143080;border-color:#fff1d655;box-shadow:none;text-shadow:2px 2px 0 var(--n)}
 @media (pointer:coarse){#tac{display:block}}
 #volante{position:fixed;left:0;bottom:0;width:48%;height:66%;touch-action:none}
@@ -34,21 +35,21 @@ body:not(.jug) .hud,body:not(.jug) #bMenu,body:not(.jug) #tac,.sinhud .hud{displ
 #pom{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:var(--c);border:4px solid var(--n)}
 #tG{right:var(--de);bottom:calc(var(--ab) + 88px);width:118px;height:92px;font-size:24px}#tF{right:var(--de);bottom:var(--ab);width:118px;height:78px;font-size:20px}#tM{right:calc(var(--de) + 128px);bottom:var(--ab);width:74px;height:60px;font-size:16px}
 #tac button.on{background:var(--r)}
-@media (max-height:430px){#vel{font-size:42px}#mapa{width:76px;height:76px}#tG{height:80px;bottom:calc(var(--ab) + 74px)}#tF{height:66px}}
-@media (max-width:520px){#mapa{width:76px;height:76px}#aviso{font-size:21px}}
+@media (max-height:430px),(pointer:coarse) and (orientation:portrait) and (max-width:430px){#vel{font-size:42px}#mapa{width:76px;height:76px}#tG{height:80px;bottom:calc(var(--ab) + 74px)}#tF{height:66px}}
+@media (max-width:520px) and (pointer:fine){#mapa{width:76px;height:76px}#aviso{font-size:21px}}
 </style>
 <div class="hud" id="vv"><div><span id="vel">0</span><small>km/h</small></div><div id="vta"></div></div>
-<div class="hud" id="mm"><b id="glo">0/40</b><canvas id="mapa" width="96" height="96"></canvas></div>
+<div class="hud" id="mm"><b id="glo">0/40</b><canvas id="mapa" width="192" height="192"></canvas></div>
 <div id="aviso" role="status" hidden></div>
 <div id="tac"><div id="volante"></div><div id="franja"><i id="niv"></i><b id="fI"></b><b id="fD"></b><div id="pom"></div></div><button id="tM" aria-label="Freno de mano">Mano</button><button id="tF">Freno</button><button id="tG">Gas</button></div>
-<button id="bMenu" aria-label="Menú" aria-expanded="false"><i></i></button>
+<button id="bVista">Cámara</button><button id="bMenu" aria-label="Menú" aria-expanded="false"><i></i></button>
 <style>
 #menu{position:fixed;top:0;right:0;bottom:0;width:min(370px,100%);z-index:6;background:#1d1430f2;border-left:2px solid #3d2d5c;padding:var(--ar) var(--de) calc(var(--ab) + 6px) 14px;overflow:auto;touch-action:pan-y}
 #menu>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#menu button,#menu a{font-size:17px;line-height:1.1;padding:6px}#menu h2{align-self:center;margin:0;font-size:30px;line-height:1}#menu p{grid-column:1/-1;margin:4px 0 0;font-size:16px;color:#cdbfe0}
 #bCerrar{background:var(--a);color:var(--n);border-color:#fff1d6;font-weight:700}@media (pointer:coarse){.tecl{display:none}}
 #ini{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:20px max(20px,var(--de)) max(22px,var(--ab)) max(20px,var(--iz));background:linear-gradient(#1d143000 35%,#1d1430d0)}
 #ini h1{margin:0;font-size:clamp(46px,11vmin,92px);line-height:.9;font-weight:700;text-shadow:5px 5px 0 var(--n)}#ini div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#ini button,#ini a{min-height:52px;font-size:20px;padding:8px 18px}#go{background:var(--r)!important;border-color:#ff8a66;font-size:24px!important;font-weight:700}
-@media(max-height:430px){#ini button,#ini a{min-height:44px;font-size:18px;padding:4px 14px}#ini{gap:9px;padding-bottom:12px}#ini h1{font-size:44px}}
+@media(max-height:430px),(pointer:coarse) and (orientation:portrait) and (max-width:430px){#ini button,#ini a{min-height:44px;font-size:18px;padding:4px 14px}#ini{gap:9px;padding-bottom:12px}#ini h1{font-size:44px}}
 #carga{display:block!important;width:min(320px,80vw)}#carga[hidden]{display:none!important}#barra{height:14px;border:2px solid var(--c);margin-top:6px}#barra i{display:block;height:100%;width:0;background:var(--a)}
 </style>
 <section id="menu" hidden aria-label="Menú"><div><h2>Pausa</h2>
