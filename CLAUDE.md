@@ -10,6 +10,7 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `fuentes/naves/` | Código de Blender de las naves (Vencejo) | Sí |
 | `coches/index.html` | Ruta Ámbar montado (22,7 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
+| `fuentes/coches/piloto.js` | Brazos y manos del piloto en la vista interior. Se pega en `/*PILOTO*/` | Sí |
 | `fuentes/coches/carrera.js` | Modo carrera. No es un módulo: se pega en `juego.js` donde pone `/*CARRERA*/` | Sí |
 | `fuentes/coches/circuito.js` | Circuito de carreras. Se pega en dos huecos: `/*CIRCUITO*/` (trazado y terreno) y `/*ESCENARIO*/` (decorado) | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
@@ -51,6 +52,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - **Física:** `paso(dt)` a 240 Hz, cuatro muelles y elipse de fricción. `giro` [asfalto, tierra] en `COCHES` es el agarre lateral extra (1,6 y 1,7 por defecto): si un coche gira poco a velocidad, subir eso y no `dir`, que solo cuenta despacio. Con freno de mano se anula, para derrapar.
 - **Giro táctil:** franja horizontal flotante; el centro es donde se apoya el pulgar en la mitad izquierda (`#volante`), con recorrido de 66 px. Sin recuadros: al usuario no le gustan.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
+- **Cámaras y piloto:** tres vistas, `modo` 0 exterior, 1 interior y 2 cercana (la de rueda se quitó: al usuario no le gustaba). `piloto.js` crea las manos como volumen fundido, mide el aro del volante de cada coche (`aro`) y mueve los brazos con codo; ropa en `ROPA`. Un coche nuevo solo necesita el hueso `volante`, `cab`/`mira` y su entrada en `ROPA`.
 - **Carrera (`carrera.js`):** los rivales son los otros modelos de `COCHES`, sin duplicar. Van por raíles blandos sobre la pista activa `TR` (`PIS.cir` o `PIS.val`: nodos, paso `D`, trazada `lin` y su curvatura `c`), con `s` a lo largo y `o` hacia la derecha, chocan con el jugador y se posan con `posa()` a través de `como()`. El ritmo sale de `perfil()` del coche del jugador; dificultad en `NIV`. De lejos usan una malla ligera hecha al vuelo (`aligera`).
 - **Circuito (`circuito.js`):** puntos del trazado en `TRZ`, relativos a `CIX,CIZ`; `nat()` allana ahí una vega. Grava (`GRV`), vallas, pianos, gradas y avisos de frenada se colocan solos según la curvatura. `zona()` dice si se pisa grava (frena) o boxes. Tipo de vía 2; sombreador `tp` 2 pista, 3 grava, 4 boxes.
 - **Estilos:** `mat(vs, fs, {re})` guarda las dos versiones del sombreador; `estilo(0|1)` activa el `#define REAL`. Pixel art: baja resolución, contornos, 13 niveles y tramado Bayer. Realista: luz lineal en HalfFloat, sombras suaves, brillo y ACES. La calidad baja sola si va por debajo de 27 fps.
