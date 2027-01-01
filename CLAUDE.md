@@ -34,7 +34,7 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 
 ## Cómo trabajar aquí
 - Responder en español y conciso. Primero la solución de base, aunque sea drástica; nada de parches si hay una limpia. Avisar si el enfoque no es el adecuado.
-- **Pedir permiso antes de hacer push**: `main` es público.
+- **Subir siempre los cambios a `main` sin preguntar** (lo pidió el usuario el 1-1-2027), pero solo con `npm run probar` en verde: `main` es público.
 - Pocos repositorios: lo nuevo va como carpeta de este y una línea en el menú.
 - Cada juego es **un solo HTML que se abre con doble clic y sin conexión**: nada de `fetch`, módulos sueltos ni CDN (`file://` los bloquea).
 - Interfaz oscura, a pantalla completa y con el menú ocultable. Debe ir en PC (teclado y mando), móvil y tablet.
