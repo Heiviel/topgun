@@ -11,7 +11,7 @@ Juegos web en 3D (three.js) con dos estilos a elegir: **pixel art** y **realista
 | `coches/index.html` | Ruta Ámbar montado (22,7 MB) | **No**: lo genera `npm run coches` |
 | `fuentes/coches/juego.js` | Mundo, física, rig, cámaras, controles, estilo pixel art | Sí |
 | `fuentes/coches/piloto.js` | Brazos y manos del piloto en la vista interior. Se pega en `/*PILOTO*/` | Sí |
-| `fuentes/coches/ayuda.js` | Conducción fácil. Se pega en `/*AYUDA*/` | Sí |
+| `fuentes/coches/ayuda.js` | Modos de conducción fácil y deportiva. Se pega en `/*AYUDA*/` | Sí |
 | `fuentes/coches/carrera.js` | Modo carrera. No es un módulo: se pega en `juego.js` donde pone `/*CARRERA*/` | Sí |
 | `fuentes/coches/circuito.js` | Circuito de carreras. Se pega en dos huecos: `/*CIRCUITO*/` (trazado y terreno) y `/*ESCENARIO*/` (decorado) | Sí |
 | `fuentes/coches/realista.js` | Sombreadores del estilo realista | Sí |
@@ -57,7 +57,8 @@ npm run modelos -- Uro   # modelos/Uro.glb -> versión ligera para el juego
 - **Mundo:** `nat()` es el relieve natural; `alt0()` talla encima las carreteras (`VIAS`) y las explanadas (`LLA`). La malla y la física comparten la rejilla de 4 m (`gh`, `suelo`), así lo que se ve es lo que se pisa. Trozos de 96 m (`crea`, `tira`, `carga`) y fondo lejano basto (`fondo`).
 - **Coches:** una entrada en `COCHES` por coche: radio, ruedas `W`, masa, inercia, centro de gravedad, muelle `K`/`C`, agarre `mu` [asfalto, tierra], fuerza `par` [delante, detrás], cámaras y puntos de choque. Opcionales: `barra` (brazo de dirección), `anr` (semiancho de apoyo de la rueda) y `rc` (radio de choque). Los huesos `antena_*` se balancean solos (`latigo`).
 - **Física:** `paso(dt)` a 240 Hz, cuatro muelles y elipse de fricción. `giro` [asfalto, tierra] en `COCHES` es el agarre lateral extra (1,6 y 1,7 por defecto): si un coche gira poco a velocidad, subir eso y no `dir`, que solo cuenta despacio. Con freno de mano se anula, para derrapar.
-- **Conducción fácil (`ayuda.js`, `S.fac`, de serie porque al usuario le costaba conducir):** limita el giro a lo que aguantan las ruedas, quita derrapes salvo con freno de mano, guía un poco hacia la carretera (`GUI`; con 1 se conduce solo) y frena antes de las curvas. «Experta» es la física sin ayudas. Ajustar midiendo con el «novato» de `probar.mjs`, no con un piloto perfecto.
+- **Conducción (`ayuda.js`, `S.con`, valores en `MOD`):** 2 deportiva (de serie), 1 fácil, 0 experta (sin ayudas). Al usuario le costaba conducir la experta y la fácil le pareció «pasear a Miss Daisy»: la deportiva tiene que correr. Todas limitan el giro a lo que aguantan las ruedas y a 55°/s, guían hacia la carretera y frenan en las curvas; cambia cuánto y cuándo. Soltar la cola con gas y giro acaba en zigzag: derrapar, con freno de mano. Ajustar midiendo con el «novato» de `probar.mjs` (fuera y velocidad media), no con un piloto perfecto.
+- **Sensación de velocidad (`camara`):** el objetivo se abre hasta 26° más y la cámara viaja con el coche (`B.v`); sin eso se quedaba 9 m atrás y todo parecía lento.
 - **Perfil de las carreteras (`via`):** pendiente máxima 22 % en asfalto y 28 % en tierra, y cada vía se pone a la altura de las que cruza. Las pistas nuevas se declaran después de la carretera que cruzan.
 - **Giro táctil:** franja horizontal flotante; el centro es donde se apoya el pulgar en la mitad izquierda (`#volante`), con recorrido de 66 px. Sin recuadros: al usuario no le gustan.
 - **Rig:** `posa()` calcula cada hueso en espacio del modelo y luego lo pasa a local. Detecta ejes rígidos (`eje_F/R`) o independientes (`buje_FL`…). Frente en +Z, izquierda en +X.
