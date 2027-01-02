@@ -3,7 +3,7 @@
 <title>Banco de pruebas</title>
 <script>/*VERSION*//* Versión: compara esta página con version.json sin pasar por la caché. Si hay otra más nueva, al abrir salta sola a una dirección nueva (?v=), que el navegador no puede tener guardada;
    si ya estabas dentro (la app sigue viva en segundo plano), enseña un botón para actualizar. Sin conexión o con doble clic (file:) no hace nada */
-(()=>{const V="2-1-27 13.16",M="./";let pide=0;const pon=()=>{for(const e of document.querySelectorAll('[data-ver]'))e.textContent='Versión '+V};addEventListener('DOMContentLoaded',pon);
+(()=>{const V="2-1-27 15.19",M="./";let pide=0;const pon=()=>{for(const e of document.querySelectorAll('[data-ver]'))e.textContent='Versión '+V};addEventListener('DOMContentLoaded',pon);
 if(!/^https?:$/.test(location.protocol))return;const ir=v=>{const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)};
 const enl=v=>{const f=()=>document.querySelectorAll('a[href*="index.html"]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);u.searchParams.set('v',v);a.href=u.href});document.readyState==='loading'?addEventListener('DOMContentLoaded',f):f()};
 const boton=v=>{if(document.getElementById('bVer'))return;const b=document.createElement('button');b.id='bVer';b.textContent='Hay versión nueva: toca para actualizar';b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:99;padding:10px 16px;font:inherit;font-size:17px;color:#1d1430;background:#ffc04d;border:0;cursor:pointer;pointer-events:auto';b.onclick=()=>ir(v);document.body.append(b)};
