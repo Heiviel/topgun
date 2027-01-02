@@ -5,7 +5,7 @@ const juego=t('fuentes/coches/juego.js'),i=juego.indexOf('const COCHES={'),coche
 const cir=t('fuentes/coches/circuito.js').split('//---- ESCENARIO');
 // carrera.js y circuito.js no son módulos: van en /*CARRERA*/, /*CIRCUITO*/ y /*ESCENARIO*/.
 // carrera.js no es un módulo: se pega dentro de juego.js, en /*CARRERA*/, porque usa todo su estado
-const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false,plugins:[{name:'carrera',setup(b){b.onLoad({filter:/juego\.js$/},()=>({contents:juego.replace('/*PILOTO*/',()=>t('fuentes/coches/piloto.js')).replace('/*CARRERA*/',()=>t('fuentes/coches/carrera.js')).replace('/*CIRCUITO*/',()=>cir[0]).replace('/*ESCENARIO*/',()=>cir[1]),loader:'js'}))}}]});
+const {outputFiles:[o]}=await build({entryPoints:[R('fuentes/coches/juego.js')],bundle:true,format:'esm',minify:true,legalComments:'inline',charset:'utf8',write:false,plugins:[{name:'carrera',setup(b){b.onLoad({filter:/juego\.js$/},()=>({contents:juego.replace('/*AYUDA*/',()=>t('fuentes/coches/ayuda.js')).replace('/*PILOTO*/',()=>t('fuentes/coches/piloto.js')).replace('/*CARRERA*/',()=>t('fuentes/coches/carrera.js')).replace('/*CIRCUITO*/',()=>cir[0]).replace('/*ESCENARIO*/',()=>cir[1]),loader:'js'}))}}]});
 const pon=(s,a,b)=>{if(!s.includes(a))throw Error('Falta '+a+' en pagina.html');return s.split(a).join(b)};
 let h=t('fuentes/coches/pagina.html');
 // pantalla.js es común a los dos juegos: aquí se pega en los coches y se renueva en los aviones
